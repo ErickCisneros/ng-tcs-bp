@@ -18,11 +18,9 @@ import {
   addOneYear,
   todayIsoDate,
 } from '@application';
-import { ProductsStore } from '@presentation/products/state/products.store';
-import { ErrorBanner } from '@presentation/shared/components/error-banner/error-banner';
-import { FormFieldComponent } from '@presentation/shared/components/form-field/form-field.component';
-import { SnackbarService } from '@presentation/shared/services';
+import { ErrorBannerComponent, FormFieldComponent, SnackbarService } from '@presentation/shared';
 import { finalize } from 'rxjs';
+import { ProductsStore } from '../../state';
 import {
   PRODUCT_FIELD_VALIDATORS,
   productIdAvailableValidator,
@@ -40,7 +38,7 @@ import {
  */
 @Component({
   selector: 'app-product-form',
-  imports: [ReactiveFormsModule, RouterLink, ErrorBanner, FormFieldComponent],
+  imports: [ReactiveFormsModule, RouterLink, ErrorBannerComponent, FormFieldComponent],
   templateUrl: './product-form.page.html',
   styleUrl: './product-form.page.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,

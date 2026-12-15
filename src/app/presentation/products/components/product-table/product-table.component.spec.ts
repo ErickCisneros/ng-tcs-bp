@@ -1,6 +1,6 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { ProductModel } from '@domain';
-import { ProductTableComponent } from './product-table';
+import { ProductTableComponent } from './product-table.component';
 
 describe('ProductTableComponent', () => {
   let component: ProductTableComponent;

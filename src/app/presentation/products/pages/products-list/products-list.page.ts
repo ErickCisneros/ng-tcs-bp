@@ -1,10 +1,9 @@
 import { ChangeDetectionStrategy, Component, OnInit, computed, inject } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
 import { ProductModel } from '@domain';
-import { ProductTableComponent } from '@presentation/products/components/product-table/product-table';
-import { PAGE_SIZE_OPTIONS, ProductsStore } from '@presentation/products/state/products.store';
-import { ConfirmModalComponent } from '@presentation/shared/components/confirm-modal/confirm-modal.component';
-import { ErrorBanner } from '@presentation/shared/components/error-banner/error-banner';
+import { ConfirmModalComponent, ErrorBannerComponent } from '@presentation/shared';
+import { ProductTableComponent } from '../../components';
+import { PAGE_SIZE_OPTIONS, ProductsStore } from '../../state';
 
 /**
  * Página con el listado de productos financieros.
@@ -15,7 +14,7 @@ import { ErrorBanner } from '@presentation/shared/components/error-banner/error-
  */
 @Component({
   selector: 'app-products-list',
-  imports: [RouterLink, ErrorBanner, ConfirmModalComponent, ProductTableComponent],
+  imports: [RouterLink, ErrorBannerComponent, ConfirmModalComponent, ProductTableComponent],
   templateUrl: './products-list.page.html',
   styleUrl: './products-list.page.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,

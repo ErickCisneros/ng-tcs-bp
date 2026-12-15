@@ -4,10 +4,10 @@ import { Component, input, output } from '@angular/core';
 @Component({
   imports: [],
   selector: 'app-error-banner',
-  styleUrl: './error-banner.scss',
-  templateUrl: './error-banner.html',
+  styleUrl: './error-banner.component.scss',
+  templateUrl: './error-banner.component.html',
 })
-export class ErrorBanner {
+export class ErrorBannerComponent {
   /** Mensaje de error a mostrar. */
   readonly message = input.required<string>();
   /** Se emite cuando el usuario pulsa «Reintentar». */

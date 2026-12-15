@@ -1,7 +1,7 @@
 import { TestBed } from '@angular/core/testing';
 import { DeleteProductUseCase, GetProductsUseCase } from '@application';
 import { ProductModel } from '@domain';
-import { SnackbarService } from '@presentation/shared/services';
+import { SnackbarService } from '@presentation/shared';
 import { Subject, of, throwError } from 'rxjs';
 import { PAGE_SIZE_OPTIONS, ProductsStore } from './products.store';
 

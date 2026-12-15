@@ -1,17 +1,17 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { ErrorBanner } from './error-banner';
+import { ErrorBannerComponent } from './error-banner.component';
 
-describe('ErrorBanner', () => {
-  let component: ErrorBanner;
-  let fixture: ComponentFixture<ErrorBanner>;
+describe('ErrorBannerComponent', () => {
+  let component: ErrorBannerComponent;
+  let fixture: ComponentFixture<ErrorBannerComponent>;
   let element: HTMLElement;
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [ErrorBanner],
+      imports: [ErrorBannerComponent],
     }).compileComponents();
 
-    fixture = TestBed.createComponent(ErrorBanner);
+    fixture = TestBed.createComponent(ErrorBannerComponent);
     component = fixture.componentInstance;
     element = fixture.nativeElement;
     fixture.componentRef.setInput('message', 'No se pudieron cargar los productos');

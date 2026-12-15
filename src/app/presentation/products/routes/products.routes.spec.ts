@@ -1,6 +1,5 @@
 import { Type } from '@angular/core';
-import { ProductFormPage } from '../pages/product-form/product-form.page';
-import { ProductsListPage } from '../pages/products-list/products-list.page';
+import { ProductFormPage, ProductsListPage } from '../pages';
 import { PRODUCTS_ROUTES } from './products.routes';
 
 describe('PRODUCTS_ROUTES', () => {
