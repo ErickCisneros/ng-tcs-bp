@@ -45,8 +45,11 @@
     <tbody>
       @if (loading()) {
         @for (row of skeletonRows; track row) {
-          <tr aria-hidden="true">
-            <td><span class="skeleton skeleton--circle"></span></td>
+          <tr
+            class="table__skeleton-row"
+            aria-hidden="true"
+          >
+            <td class="table__logo"><span class="skeleton skeleton--circle"></span></td>
             @for (cell of skeletonCells; track cell) {
               <td><span class="skeleton"></span></td>
             }
@@ -55,16 +58,26 @@
       } @else {
         @for (product of products(); track product.id) {
           <tr>
-            <td>
+            <td class="table__logo">
               <app-logo-avatar
                 [src]="product.logo"
                 [name]="product.name"
               />
             </td>
-            <td>{{ product.name }}</td>
-            <td>{{ product.description }}</td>
-            <td>{{ product.releaseDate | date: 'dd/MM/yyyy' }}</td>
-            <td>{{ product.revisionDate | date: 'dd/MM/yyyy' }}</td>
+            <td class="table__name">{{ product.name }}</td>
+            <td class="table__description">{{ product.description }}</td>
+            <td
+              class="table__date"
+              data-label="Fecha de liberación"
+            >
+              {{ product.releaseDate | date: 'dd/MM/yyyy' }}
+            </td>
+            <td
+              class="table__date"
+              data-label="Fecha de reestructuración"
+            >
+              {{ product.revisionDate | date: 'dd/MM/yyyy' }}
+            </td>
             <td class="table__actions">
               <app-product-row-menu
                 [productName]="product.name"
