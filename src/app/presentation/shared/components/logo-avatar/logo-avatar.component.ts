@@ -1,11 +1,11 @@
-import { Component, computed, input, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, input, signal } from '@angular/core';
 
 /** Avatar que muestra el logo de un producto o, si no hay logo o no carga, sus iniciales. */
 @Component({
-  imports: [],
   selector: 'app-logo-avatar',
-  styleUrl: './logo-avatar.component.scss',
   templateUrl: './logo-avatar.component.html',
+  styleUrl: './logo-avatar.component.scss',
+  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class LogoAvatarComponent {
   /** URL de la imagen del logo. */

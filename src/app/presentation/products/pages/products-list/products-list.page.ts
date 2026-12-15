@@ -1,15 +1,21 @@
 import { ChangeDetectionStrategy, Component, OnInit, computed, inject } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { Router, RouterLink } from '@angular/router';
 import { ProductModel } from '@domain';
 import { ConfirmModalComponent, ErrorBannerComponent } from '@presentation/shared';
 import { ProductTableComponent } from '../../components';
+import { Subject, debounceTime, distinctUntilChanged } from 'rxjs';
 import { PAGE_SIZE_OPTIONS, ProductsStore } from '../../state';
+
+/** Tiempo (ms) que se espera tras la última tecla antes de aplicar la búsqueda. */
+export const SEARCH_DEBOUNCE_MS = 300;
 
 /**
  * Página con el listado de productos financieros.
  *
  * @remarks
- * Permite buscar, elegir cuántos registros mostrar, editar y eliminar productos
+ * Permite buscar (con un pequeño retardo tras la última tecla), paginar, elegir cuántos
+ * registros mostrar por página, editar y eliminar productos
  * (con confirmación en un modal).
  */
 @Component({
@@ -24,6 +30,12 @@ export class ProductsListPage implements OnInit {
   protected readonly store = inject(ProductsStore);
   private readonly router = inject(Router);
 
+  /** Texto con la cantidad de resultados, en singular o plural. */
+  protected readonly resultsLabel = computed(() => {
+    const total = this.store.totalResults();
+    return `${total} ${total === 1 ? 'Resultado' : 'Resultados'}`;
+  });
+
   /** Opciones disponibles de cantidad de registros por página. */
   protected readonly pageSizeOptions = PAGE_SIZE_OPTIONS;
 
@@ -33,17 +45,25 @@ export class ProductsListPage implements OnInit {
   );
 
   /** Carga los productos al iniciar la página. */
+  /** Términos escritos por el usuario, antes de aplicar el retardo. */
+  private readonly searchInput = new Subject<string>();
+
+  /** Aplica la búsqueda {@link SEARCH_DEBOUNCE_MS} ms después de la última tecla. */
+  private readonly applySearch = this.searchInput
+    .pipe(debounceTime(SEARCH_DEBOUNCE_MS), distinctUntilChanged(), takeUntilDestroyed())
+    .subscribe((term) => this.store.searchTerm.set(term));
+
   ngOnInit(): void {
     this.store.load();
   }
 
   /**
-   * Actualiza el término de búsqueda.
+   * Registra el término de búsqueda; se aplica tras {@link SEARCH_DEBOUNCE_MS} ms sin escribir.
    *
    * @param event - Evento `input` del campo de búsqueda.
    */
   protected onSearch(event: Event): void {
-    this.store.searchTerm.set((event.target as HTMLInputElement).value);
+    this.searchInput.next((event.target as HTMLInputElement).value);
   }
 
   /**
