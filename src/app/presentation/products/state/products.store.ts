@@ -4,24 +4,44 @@ import { ProductModel } from '@domain';
 import { SnackbarService } from '@presentation/shared/services';
 import { finalize } from 'rxjs';
 
+/** Cantidades de registros por página que puede elegir el usuario. */
 export const PAGE_SIZE_OPTIONS = [5, 10, 20] as const;
 
+/**
+ * Estado compartido (basado en signals) del listado de productos.
+ *
+ * @remarks
+ * Gestiona la carga, la búsqueda, la paginación, la eliminación con confirmación y el
+ * orden de los productos creados o editados recientemente, que se muestran primero.
+ */
 @Injectable({ providedIn: 'root' })
 export class ProductsStore {
   private readonly getProducts = inject(GetProductsUseCase);
   private readonly deleteProduct = inject(DeleteProductUseCase);
   private readonly snackbar = inject(SnackbarService);
 
+  /** Todos los productos cargados. */
   readonly products = signal<ProductModel[]>([]);
+  /** Indica si hay una carga en curso. */
   readonly loading = signal(false);
+  /** Mensaje del último error de carga, o `null`. */
   readonly error = signal<string | null>(null);
+  /** Texto de búsqueda introducido por el usuario. */
   readonly searchTerm = signal('');
+  /** Cantidad máxima de productos a mostrar. */
   readonly pageSize = signal<number>(PAGE_SIZE_OPTIONS[0]);
 
+  /** Producto cuya eliminación espera confirmación, o `null`. */
   readonly pendingDeletion = signal<ProductModel | null>(null);
+  /** Indica si hay una eliminación en curso. */
   readonly deleting = signal(false);
+  /** Mensaje del último error de eliminación, o `null`. */
   readonly deleteError = signal<string | null>(null);
 
+  /**
+   * Productos ordenados que coinciden con el término de búsqueda
+   * (por `id`, nombre o descripción, sin distinguir mayúsculas).
+   */
   readonly filtered = computed(() => {
     const term = this.searchTerm().trim().toLowerCase();
     if (!term) {
@@ -33,10 +53,13 @@ export class ProductsStore {
       ),
     );
   });
+  /** Productos filtrados limitados a {@link ProductsStore.pageSize}. */
   readonly visible = computed(() => this.filtered().slice(0, this.pageSize()));
 
+  /** Identificadores de los productos creados o editados recientemente, del más reciente al más antiguo. */
   private readonly recentIds = signal<string[]>([]);
 
+  /** Productos con los recientes primero; el resto conserva el orden original. */
   private readonly ordered = computed(() => {
     const recent = this.recentIds();
     const rankOf = (id: string): number => {
@@ -46,6 +69,7 @@ export class ProductsStore {
     return [...this.products()].sort((a, b) => rankOf(a.id) - rankOf(b.id));
   });
 
+  /** Carga los productos desde el API y actualiza `loading` y `error`. */
   load(): void {
     this.loading.set(true);
     this.error.set(null);
@@ -59,11 +83,17 @@ export class ProductsStore {
       });
   }
 
+  /**
+   * Solicita eliminar un producto; abre la confirmación.
+   *
+   * @param product - Producto a eliminar.
+   */
   requestDeletion(product: ProductModel): void {
     this.deleteError.set(null);
     this.pendingDeletion.set(product);
   }
 
+  /** Cancela la eliminación pendiente. No hace nada si hay una eliminación en curso. */
   cancelDeletion(): void {
     if (this.deleting()) {
       return;
@@ -72,6 +102,13 @@ export class ProductsStore {
     this.deleteError.set(null);
   }
 
+  /**
+   * Elimina el producto pendiente de confirmación.
+   *
+   * @remarks
+   * Si tiene éxito, lo quita del listado y muestra una notificación; si falla, guarda el
+   * error en {@link ProductsStore.deleteError}.
+   */
   confirmDeletion(): void {
     const product = this.pendingDeletion();
     if (!product || this.deleting()) {
@@ -95,6 +132,11 @@ export class ProductsStore {
       });
   }
 
+  /**
+   * Marca un producto como el más reciente para mostrarlo al inicio del listado.
+   *
+   * @param id - Identificador del producto.
+   */
   markAsRecent(id: string): void {
     this.recentIds.update((ids) => [id, ...ids.filter((recentId) => recentId !== id)]);
   }

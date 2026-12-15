@@ -1,7 +1,9 @@
 import { ValidationErrors } from '@angular/forms';
 
+/** Función que genera el mensaje de un error de validación a partir de sus datos. */
 type MessageResolver = (error: { requiredLength?: number }) => string;
 
+/** Mensajes para el usuario por clave de error de validación. */
 const ERROR_MESSAGES: Record<string, MessageResolver> = {
   required: () => 'Este campo es requerido!',
   minlength: ({ requiredLength }) => `Mínimo ${requiredLength} caracteres!`,
@@ -12,6 +14,12 @@ const ERROR_MESSAGES: Record<string, MessageResolver> = {
   url: () => 'Ingresa una URL válida (http o https)!',
 };
 
+/**
+ * Obtiene el mensaje del primer error de validación conocido.
+ *
+ * @param errors - Errores del control.
+ * @returns Mensaje a mostrar, o `null` si no hay errores conocidos.
+ */
 export const resolveFieldError = (errors: ValidationErrors | null): string | null => {
   if (!errors) {
     return null;

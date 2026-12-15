@@ -1,6 +1,7 @@
 import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
 import { SnackbarService } from '../../services/snackbar';
 
+/** Muestra las notificaciones emitidas por {@link SnackbarService}. */
 @Component({
   selector: 'app-snackbar',
   templateUrl: './snackbar.component.html',
@@ -8,8 +9,10 @@ import { SnackbarService } from '../../services/snackbar';
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class SnackbarComponent {
+  /** Servicio de notificaciones. */
   protected readonly snackbar = inject(SnackbarService);
 
+  /** Mensaje actual como lista, para recorrerlo con `@for` (identificado por `id`) en la plantilla. */
   protected readonly messages = computed(() => {
     const message = this.snackbar.message();
     return message ? [message] : [];
