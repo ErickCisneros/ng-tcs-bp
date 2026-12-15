@@ -4,6 +4,13 @@ import { LogoAvatar } from './logo-avatar';
 describe('LogoAvatar', () => {
   let component: LogoAvatar;
   let fixture: ComponentFixture<LogoAvatar>;
+  let element: HTMLElement;
+
+  const render = async (name: string, src = '') => {
+    fixture.componentRef.setInput('name', name);
+    fixture.componentRef.setInput('src', src);
+    await fixture.whenStable();
+  };
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
@@ -12,10 +19,46 @@ describe('LogoAvatar', () => {
 
     fixture = TestBed.createComponent(LogoAvatar);
     component = fixture.componentInstance;
-    await fixture.whenStable();
+    element = fixture.nativeElement;
   });
 
-  it('should create', () => {
+  it('should create', async () => {
+    await render('Tarjeta');
     expect(component).toBeTruthy();
+  });
+
+  it('muestra la imagen cuando hay URL', async () => {
+    await render('Tarjeta de crédito', 'https://example.com/logo.png');
+    const img = element.querySelector('img');
+    expect(img?.getAttribute('src')).toBe('https://example.com/logo.png');
+    expect(img?.getAttribute('alt')).toBe('Logo de Tarjeta de crédito');
+  });
+
+  it.each([
+    ['Tarjeta de crédito', 'TD'],
+    ['  cuenta   ahorros  ', 'CA'],
+    ['Inversión', 'I'],
+  ])('sin URL muestra las iniciales de «%s»', async (name, initials) => {
+    await render(name);
+    expect(element.querySelector('img')).toBeNull();
+    expect(element.querySelector('.avatar--fallback')?.textContent?.trim()).toBe(initials);
+  });
+
+  it('muestra las iniciales si la imagen no carga', async () => {
+    await render('Tarjeta de crédito', 'https://example.com/roto.png');
+    element.querySelector('img')?.dispatchEvent(new Event('error'));
+    await fixture.whenStable();
+    expect(element.querySelector('img')).toBeNull();
+    expect(element.querySelector('.avatar--fallback')?.textContent?.trim()).toBe('TD');
+  });
+
+  it('vuelve a intentar la imagen cuando cambia la URL', async () => {
+    await render('Tarjeta', 'https://example.com/roto.png');
+    element.querySelector('img')?.dispatchEvent(new Event('error'));
+    await fixture.whenStable();
+
+    fixture.componentRef.setInput('src', 'https://example.com/nuevo.png');
+    await fixture.whenStable();
+    expect(element.querySelector('img')?.getAttribute('src')).toBe('https://example.com/nuevo.png');
   });
 });
