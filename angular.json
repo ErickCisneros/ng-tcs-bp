@@ -71,6 +71,10 @@
             },
             "development": {
               "buildTarget": "ng-tcs-bp:build:development"
+            },
+            "remote": {
+              "buildTarget": "ng-tcs-bp:build:development",
+              "proxyConfig": "proxy.conf.json"
             }
           },
           "options": {
