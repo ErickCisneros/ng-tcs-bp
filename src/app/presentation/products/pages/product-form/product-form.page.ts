@@ -29,6 +29,15 @@ import {
   resolveFieldError,
 } from '../../validators';
 
+/**
+ * Página de formulario para registrar o editar un producto.
+ *
+ * @remarks
+ * Funciona en modo edición cuando la ruta incluye el parámetro `id` (`/products/edit/:id`);
+ * en ese caso el campo `id` queda deshabilitado y el formulario se rellena con el producto
+ * del {@link ProductsStore}. La fecha de revisión se calcula automáticamente como un año
+ * después de la fecha de liberación.
+ */
 @Component({
   selector: 'app-product-form',
   imports: [ReactiveFormsModule, RouterLink, ErrorBanner, FormFieldComponent],
@@ -44,25 +53,36 @@ export class ProductFormPage implements OnInit {
   private readonly updateProduct = inject(UpdateProductUseCase);
   private readonly verifyProductId = inject(VerifyProductIdUseCase);
   private readonly snackbar = inject(SnackbarService);
+  /** Store compartido de productos. */
   protected readonly store = inject(ProductsStore);
 
+  /** Identificador recibido por la ruta, o `null` en modo registro. */
   private readonly productId = this.route.snapshot.paramMap.get('id');
+  /** `true` si la página está en modo edición. */
   protected readonly isEdit = this.productId !== null;
+  /** Título de la página según el modo. */
   protected readonly title = this.isEdit ? 'Formulario de Edición' : 'Formulario de Registro';
+  /** Texto del botón de envío según el modo. */
   protected readonly submitLabel = this.isEdit ? 'Guardar' : 'Agregar';
+  /** Fecha de hoy (`yyyy-MM-dd`), usada como mínimo del selector de fecha. */
   protected readonly today = todayIsoDate();
 
+  /** Indica si hay un guardado en curso. */
   protected readonly saving = signal(false);
+  /** Mensaje del último error de guardado, o `null`. */
   protected readonly submitError = signal<string | null>(null);
 
+  /** Producto a editar, buscado en el store por `productId`. */
   private readonly productToEdit = computed(() =>
     this.isEdit ? this.store.products().find(({ id }) => id === this.productId) : undefined,
   );
 
+  /** `true` si, en modo edición y con los datos ya cargados, el producto no existe. */
   protected readonly notFound = computed(
     () => this.isEdit && !this.store.loading() && !this.store.error() && !this.productToEdit(),
   );
 
+  /** Formulario reactivo del producto con sus validadores síncronos y asíncronos. */
   protected readonly form = this.fb.group({
     id: this.fb.control(
       { value: '', disabled: this.isEdit },
@@ -78,8 +98,10 @@ export class ProductFormPage implements OnInit {
     revisionDate: this.fb.control({ value: '', disabled: true }),
   });
 
+  /** Evita rellenar el formulario más de una vez. */
   private patched = false;
 
+  /** Rellena el formulario en cuanto el producto a editar está disponible. */
   private readonly patchWhenProductIsAvailable = effect(() => {
     const product = this.productToEdit();
     if (product && !this.patched) {
@@ -88,27 +110,44 @@ export class ProductFormPage implements OnInit {
     }
   });
 
+  /** Recalcula la fecha de revisión cada vez que cambia la fecha de liberación. */
   private readonly syncRevisionDate = this.form.controls.releaseDate.valueChanges
     .pipe(takeUntilDestroyed())
     .subscribe((release) =>
       this.form.controls.revisionDate.setValue(release ? addOneYear(release) : ''),
     );
 
+  /** Carga los productos si se entra directamente en modo edición con el store vacío. */
   ngOnInit(): void {
     if (this.isEdit && this.store.products().length === 0) {
       this.store.load();
     }
   }
 
+  /**
+   * Obtiene el mensaje de error de un control, solo si el usuario ya interactuó con él.
+   *
+   * @param control - Control del formulario.
+   * @returns Mensaje de error a mostrar, o `null`.
+   */
   protected errorOf(control: AbstractControl): string | null {
     return control.touched || control.dirty ? resolveFieldError(control.errors) : null;
   }
 
+  /** Restablece el formulario a su estado inicial (o al producto en edición) y limpia el error. */
   protected reset(): void {
     this.submitError.set(null);
     this.form.reset(this.productToEdit());
   }
 
+  /**
+   * Envía el formulario para crear o actualizar el producto.
+   *
+   * @remarks
+   * Si el formulario es inválido, está pendiente de validación o ya se está guardando, marca
+   * todos los campos como tocados y no envía. Si tiene éxito, marca el producto como reciente,
+   * muestra una notificación y vuelve al listado; si falla, muestra el error en la página.
+   */
   protected submit(): void {
     if (this.form.invalid || this.form.pending || this.saving()) {
       this.form.markAllAsTouched();

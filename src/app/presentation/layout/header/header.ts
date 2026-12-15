@@ -3,8 +3,15 @@ import { toSignal } from '@angular/core/rxjs-interop';
 import { NavigationEnd, Router, RouterLink } from '@angular/router';
 import { filter, map } from 'rxjs';
 
+/** Ruta del listado de productos, donde no se muestra el botón de regreso. */
 const LIST_URL = '/products';
 
+/**
+ * Cabecera global de la aplicación.
+ *
+ * @remarks
+ * Muestra un enlace de regreso al listado cuando la ruta activa no es `/products`.
+ */
 @Component({
   selector: 'app-header',
   imports: [RouterLink],
@@ -15,6 +22,7 @@ const LIST_URL = '/products';
 export class HeaderComponent {
   private readonly router = inject(Router);
 
+  /** `true` cuando la navegación actual no está en el listado de productos. */
   protected readonly showBack = toSignal(
     this.router.events.pipe(
       filter((event): event is NavigationEnd => event instanceof NavigationEnd),
