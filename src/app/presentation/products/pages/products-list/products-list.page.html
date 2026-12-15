@@ -1,0 +1,61 @@
+<section class="page">
+  <div class="toolbar">
+    <input
+      class="search"
+      type="search"
+      placeholder="Search..."
+      aria-label="Buscar productos"
+      [value]="store.searchTerm()"
+      (input)="onSearch($event)"
+    />
+    <a
+      class="btn btn--primary"
+      routerLink="/products/new"
+      >Agregar</a
+    >
+  </div>
+
+  @if (store.error(); as message) {
+    <app-error-banner
+      [message]="message"
+      (retry)="store.load()"
+    />
+  }
+
+  <div class="card">
+    <app-product-table
+      [products]="store.visible()"
+      [loading]="store.loading()"
+      (edit)="onEdit($event)"
+      (remove)="store.requestDeletion($event)"
+    />
+
+    <footer class="card__footer">
+      <span>{{ store.visible().length }} Resultados</span>
+      <select
+        class="select"
+        aria-label="Cantidad de registros a mostrar"
+        (change)="onPageSizeChange($event)"
+      >
+        @for (size of pageSizeOptions; track size) {
+          <option
+            [value]="size"
+            [selected]="size === store.pageSize()"
+          >
+            {{ size }}
+          </option>
+        }
+      </select>
+    </footer>
+  </div>
+</section>
+
+<app-confirm-modal
+  confirmLabel="Eliminar"
+  [open]="store.pendingDeletion() !== null"
+  [message]="deleteMessage()"
+  [busy]="store.deleting()"
+  [errorMessage]="store.deleteError()"
+  (confirmed)="store.confirmDeletion()"
+  (cancelled)="store.cancelDeletion()"
+/>

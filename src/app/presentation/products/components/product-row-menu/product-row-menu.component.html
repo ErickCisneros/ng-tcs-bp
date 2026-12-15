@@ -1,0 +1,41 @@
+<button
+  #trigger
+  type="button"
+  class="kebab"
+  aria-haspopup="menu"
+  [attr.popovertarget]="menuId"
+  [attr.aria-expanded]="expanded()"
+  [attr.aria-label]="'Acciones de ' + productName()"
+>
+  <span aria-hidden="true">&#8942;</span>
+</button>
+
+<ul
+  #menu
+  class="menu"
+  popover
+  role="menu"
+  [id]="menuId"
+  (toggle)="onToggle($event)"
+>
+  <li role="none">
+    <button
+      type="button"
+      role="menuitem"
+      class="menu__item"
+      (click)="select('edit')"
+    >
+      Editar
+    </button>
+  </li>
+  <li role="none">
+    <button
+      type="button"
+      role="menuitem"
+      class="menu__item menu__item--danger"
+      (click)="select('remove')"
+    >
+      Eliminar
+    </button>
+  </li>
+</ul>

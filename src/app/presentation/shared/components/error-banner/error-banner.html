@@ -1,0 +1,13 @@
+<div
+  class="banner"
+  role="alert"
+>
+  <span>{{ message() }}</span>
+  <button
+    type="button"
+    class="banner__retry"
+    (click)="retry.emit()"
+  >
+    Reintentar
+  </button>
+</div>

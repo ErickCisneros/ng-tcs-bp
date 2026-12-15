@@ -1,0 +1,89 @@
+<div
+  class="table-wrapper"
+  [attr.aria-busy]="loading()"
+>
+  <table class="table">
+    <caption class="sr-only">
+      Listado de productos financieros
+    </caption>
+    <thead>
+      <tr>
+        <th scope="col">Logo</th>
+        <th scope="col">Nombre del producto</th>
+        <th scope="col">
+          Descripción
+          <span
+            class="info"
+            title="Descripción del producto"
+            >i</span
+          >
+        </th>
+        <th scope="col">
+          Fecha de liberación
+          <span
+            class="info"
+            title="Fecha en que el producto se libera a los clientes"
+            >i</span
+          >
+        </th>
+        <th scope="col">
+          Fecha de reestructuración
+          <span
+            class="info"
+            title="Fecha de revisión de términos y condiciones"
+            >i</span
+          >
+        </th>
+        <th
+          scope="col"
+          class="table__actions"
+        >
+          <span class="sr-only">Acciones</span>
+        </th>
+      </tr>
+    </thead>
+    <tbody>
+      @if (loading()) {
+        @for (row of skeletonRows; track row) {
+          <tr aria-hidden="true">
+            <td><span class="skeleton skeleton--circle"></span></td>
+            @for (cell of skeletonCells; track cell) {
+              <td><span class="skeleton"></span></td>
+            }
+          </tr>
+        }
+      } @else {
+        @for (product of products(); track product.id) {
+          <tr>
+            <td>
+              <app-logo-avatar
+                [src]="product.logo"
+                [name]="product.name"
+              />
+            </td>
+            <td>{{ product.name }}</td>
+            <td>{{ product.description }}</td>
+            <td>{{ product.releaseDate | date: 'dd/MM/yyyy' }}</td>
+            <td>{{ product.revisionDate | date: 'dd/MM/yyyy' }}</td>
+            <td class="table__actions">
+              <app-product-row-menu
+                [productName]="product.name"
+                (edit)="edit.emit(product)"
+                (remove)="remove.emit(product)"
+              />
+            </td>
+          </tr>
+        } @empty {
+          <tr>
+            <td
+              class="table__empty"
+              colspan="6"
+            >
+              No se encontraron productos.
+            </td>
+          </tr>
+        }
+      }
+    </tbody>
+  </table>
+</div>

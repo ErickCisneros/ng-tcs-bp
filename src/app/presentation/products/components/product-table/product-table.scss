@@ -1,0 +1,76 @@
+.table-wrapper {
+  overflow-x: auto;
+}
+
+.table {
+  width: 100%;
+  min-width: 720px;
+  border-collapse: collapse;
+  text-align: left;
+}
+
+th {
+  padding: var(--space-3);
+  background: var(--color-bg);
+  font-size: 13px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+td {
+  padding: var(--space-3);
+  border-bottom: 1px solid var(--color-border);
+}
+
+.table__empty {
+  text-align: center;
+  color: var(--color-muted);
+}
+
+.info {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 14px;
+  height: 14px;
+  margin-left: var(--space-1);
+  border-radius: 50%;
+  background: #c8cde0;
+  font-size: 10px;
+  font-weight: 700;
+  color: var(--color-surface);
+  cursor: help;
+}
+
+.skeleton {
+  display: block;
+  width: 80%;
+  height: 12px;
+  border-radius: var(--radius);
+  background: linear-gradient(90deg, #eceff5 25%, #f7f8fb 50%, #eceff5 75%);
+  background-size: 200% 100%;
+  animation: shimmer 1.2s infinite linear;
+}
+
+.skeleton--circle {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+}
+
+@keyframes shimmer {
+  to {
+    background-position: -200% 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .skeleton {
+    animation: none;
+  }
+}
+
+.table__actions {
+  width: 56px;
+  text-align: right;
+}

@@ -1,0 +1,15 @@
+@if (showImage()) {
+  <img
+    class="avatar"
+    [src]="src()"
+    [alt]="'Logo de ' + name()"
+    loading="lazy"
+    (error)="failedSrc.set(src())"
+  />
+} @else {
+  <span
+    class="avatar avatar--fallback"
+    aria-hidden="true"
+    >{{ initials() }}</span
+  >
+}

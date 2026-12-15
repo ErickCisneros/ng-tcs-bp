@@ -1,0 +1,153 @@
+<section class="page">
+  @if (store.error(); as message) {
+    <app-error-banner
+      [message]="message"
+      (retry)="store.load()"
+    />
+  }
+
+  @if (notFound()) {
+    <div class="form-card form-card--message">
+      <p>No se encontró el producto solicitado.</p>
+      <a
+        class="btn btn--secondary"
+        routerLink="/products"
+        >Volver al listado</a
+      >
+    </div>
+  } @else {
+    <form
+      class="form-card"
+      [formGroup]="form"
+      (ngSubmit)="submit()"
+      novalidate
+    >
+      <h1 class="form-card__title">{{ title }}</h1>
+
+      <div class="form-card__grid">
+        @let idError = errorOf(form.controls.id);
+        <app-form-field
+          label="ID"
+          controlId="product-id"
+          [error]="idError"
+        >
+          <input
+            id="product-id"
+            class="input"
+            type="text"
+            formControlName="id"
+            autocomplete="off"
+            [class.input--invalid]="!!idError"
+            [attr.aria-invalid]="!!idError"
+          />
+        </app-form-field>
+
+        @let nameError = errorOf(form.controls.name);
+        <app-form-field
+          label="Nombre"
+          controlId="product-name"
+          [error]="nameError"
+        >
+          <input
+            id="product-name"
+            class="input"
+            type="text"
+            formControlName="name"
+            autocomplete="off"
+            [class.input--invalid]="!!nameError"
+            [attr.aria-invalid]="!!nameError"
+          />
+        </app-form-field>
+
+        @let descriptionError = errorOf(form.controls.description);
+        <app-form-field
+          label="Descripción"
+          controlId="product-description"
+          [error]="descriptionError"
+        >
+          <input
+            id="product-description"
+            class="input"
+            type="text"
+            formControlName="description"
+            autocomplete="off"
+            [class.input--invalid]="!!descriptionError"
+            [attr.aria-invalid]="!!descriptionError"
+          />
+        </app-form-field>
+
+        @let logoError = errorOf(form.controls.logo);
+        <app-form-field
+          label="Logo"
+          controlId="product-logo"
+          [error]="logoError"
+        >
+          <input
+            id="product-logo"
+            class="input"
+            type="text"
+            formControlName="logo"
+            autocomplete="off"
+            [class.input--invalid]="!!logoError"
+            [attr.aria-invalid]="!!logoError"
+          />
+        </app-form-field>
+
+        @let releaseError = errorOf(form.controls.releaseDate);
+        <app-form-field
+          label="Fecha Liberación"
+          controlId="product-release"
+          [error]="releaseError"
+        >
+          <input
+            id="product-release"
+            class="input"
+            type="date"
+            formControlName="releaseDate"
+            [min]="today"
+            [class.input--invalid]="!!releaseError"
+            [attr.aria-invalid]="!!releaseError"
+          />
+        </app-form-field>
+
+        <app-form-field
+          label="Fecha Revisión"
+          controlId="product-revision"
+        >
+          <input
+            id="product-revision"
+            class="input"
+            type="date"
+            formControlName="revisionDate"
+          />
+        </app-form-field>
+      </div>
+
+      @if (submitError(); as message) {
+        <p
+          class="form-card__error"
+          role="alert"
+        >
+          {{ message }}
+        </p>
+      }
+
+      <div class="form-card__actions">
+        <button
+          type="button"
+          class="btn btn--secondary"
+          (click)="reset()"
+        >
+          Reiniciar
+        </button>
+        <button
+          type="submit"
+          class="btn btn--primary"
+          [disabled]="form.invalid || form.pending || saving()"
+        >
+          {{ submitLabel }}
+        </button>
+      </div>
+    </form>
+  }
+</section>

@@ -1,0 +1,44 @@
+<dialog
+  #dialog
+  class="modal"
+  aria-labelledby="confirm-modal-message"
+  tabindex="-1"
+  (cancel)="onNativeCancel($event)"
+  (click)="onBackdropClick($event)"
+  (keydown.escape)="onNativeCancel($event)"
+>
+  <div class="modal__body">
+    <p
+      id="confirm-modal-message"
+      class="modal__message"
+    >
+      {{ message() }}
+    </p>
+    @if (errorMessage(); as error) {
+      <p
+        class="modal__error"
+        role="alert"
+      >
+        {{ error }}
+      </p>
+    }
+  </div>
+  <div class="modal__actions">
+    <button
+      type="button"
+      class="btn btn--secondary"
+      [disabled]="busy()"
+      (click)="requestCancel()"
+    >
+      {{ cancelLabel() }}
+    </button>
+    <button
+      type="button"
+      class="btn btn--primary"
+      [disabled]="busy()"
+      (click)="confirmed.emit()"
+    >
+      {{ confirmLabel() }}
+    </button>
+  </div>
+</dialog>
