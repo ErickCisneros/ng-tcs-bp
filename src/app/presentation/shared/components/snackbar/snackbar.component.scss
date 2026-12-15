@@ -3,7 +3,7 @@
   bottom: var(--space-4);
   left: 50%;
   z-index: 1000;
-  width: min(480px, 92vw);
+  width: min(480px, calc(100vw - 32px));
   transform: translateX(-50%);
   pointer-events: none;
 }
@@ -13,23 +13,40 @@
   align-items: center;
   justify-content: space-between;
   gap: var(--space-3);
-  padding: 12px var(--space-3);
-  border-radius: var(--radius);
+  padding: 14px var(--space-3) 14px var(--space-4);
+  border-radius: var(--radius-lg);
   background: var(--color-success);
-  box-shadow: 0 4px 12px rgb(0 0 0 / 20%);
+  box-shadow: var(--shadow-lg);
+  font-weight: 500;
   color: #fff;
   pointer-events: auto;
   animation: snackbar-in 0.2s ease-out;
 }
 
 .snackbar__close {
-  padding: 0 var(--space-1);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 28px;
+  height: 28px;
+  padding: 0;
   border: 0;
+  border-radius: 50%;
   background: none;
   font-size: 20px;
   line-height: 1;
   color: inherit;
   cursor: pointer;
+  transition: background-color var(--transition);
+
+  &:hover {
+    background: rgb(255 255 255 / 15%);
+  }
+
+  &:focus-visible {
+    outline: 2px solid #fff;
+  }
 }
 
 @keyframes snackbar-in {
@@ -39,8 +56,8 @@
   }
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .snackbar {
-    animation: none;
+@media (max-width: 640px) {
+  .snackbar-region {
+    bottom: var(--space-3);
   }
 }

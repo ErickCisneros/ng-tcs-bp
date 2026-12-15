@@ -1,13 +1,20 @@
 .modal {
-  width: min(480px, 92vw);
+  width: min(480px, calc(100vw - 32px));
   padding: 0;
-  border: 0;
-  border-radius: 8px;
+  overflow: hidden;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-lg);
   color: var(--color-text);
+}
+
+.modal[open] {
+  animation: modal-in 160ms ease-out;
 }
 
 .modal::backdrop {
   background: rgb(0 0 0 / 55%);
+  backdrop-filter: blur(2px);
 }
 
 .modal__body {
@@ -18,10 +25,16 @@
 .modal__message {
   margin: 0;
   font-size: 16px;
+  line-height: 1.5;
 }
 
 .modal__error {
   margin: var(--space-3) 0 0;
+  padding: var(--space-2) var(--space-3);
+  border: 1px solid var(--color-danger);
+  border-radius: var(--radius);
+  background: #fef3f2;
+  font-weight: 500;
   color: var(--color-danger);
 }
 
@@ -31,4 +44,21 @@
   gap: var(--space-3);
   padding: var(--space-3) var(--space-4);
   border-top: 1px solid var(--color-border);
+}
+
+@keyframes modal-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px) scale(0.98);
+  }
+}
+
+@media (max-width: 400px) {
+  .modal__actions {
+    grid-template-columns: 1fr;
+  }
+
+  .modal__actions .btn:first-child {
+    order: 1;
+  }
 }
