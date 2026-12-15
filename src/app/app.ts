@@ -1,4 +1,4 @@
-import { Component, signal } from '@angular/core';
+import { Component } from '@angular/core';
 import { RouterOutlet } from '@angular/router';
 import { HeaderComponent } from '@presentation/layout';
 // Importación directa (no desde '@presentation/shared'): el barril completo arrastraría
@@ -18,7 +18,4 @@ import { SnackbarComponent } from '@presentation/shared/components/snackbar';
   styleUrl: './app.scss',
   templateUrl: './app.html',
 })
-export class App {
-  /** Título de la aplicación. */
-  protected readonly title = signal('ng-tcs-bp');
-}
+export class App {}

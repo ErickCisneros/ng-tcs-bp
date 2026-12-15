@@ -31,7 +31,37 @@
     />
 
     <footer class="card__footer">
-      <span>{{ store.visible().length }} Resultados</span>
+      <span>{{ resultsLabel() }}</span>
+
+      <nav
+        class="pagination"
+        aria-label="Paginación"
+      >
+        <button
+          type="button"
+          class="pagination__button"
+          aria-label="Página anterior"
+          [disabled]="store.page() === 1"
+          (click)="store.previousPage()"
+        >
+          <span aria-hidden="true">&lsaquo;</span>
+        </button>
+        <span
+          class="pagination__status"
+          aria-live="polite"
+          >Página {{ store.page() }} de {{ store.totalPages() }}</span
+        >
+        <button
+          type="button"
+          class="pagination__button"
+          aria-label="Página siguiente"
+          [disabled]="store.page() === store.totalPages()"
+          (click)="store.nextPage()"
+        >
+          <span aria-hidden="true">&rsaquo;</span>
+        </button>
+      </nav>
+
       <select
         class="select"
         aria-label="Cantidad de registros a mostrar"

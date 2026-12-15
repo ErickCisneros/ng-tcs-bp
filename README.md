@@ -1,59 +1,135 @@
-# NgTcsBp
+# ng-tcs-bp
 
-This project was generated using [Angular CLI](https://github.com/angular/angular-cli) version 22.3.1.
+Aplicación Angular para gestionar productos financieros: listado con búsqueda y paginación, registro, edición y eliminación, sobre el microservicio `ipf-msa-productosfinancieros`.
 
-## Development server
+- Angular 22 (componentes standalone, signals, zoneless)
+- Pruebas unitarias con Vitest y jsdom
+- ESLint, Prettier, husky y lint-staged
 
-To start a local development server, run:
+## Requisitos
 
-```bash
-ng serve
-```
-
-Once the server is running, open your browser and navigate to `http://localhost:4200/`. The application will automatically reload whenever you modify any of the source files.
-
-## Code scaffolding
-
-Angular CLI includes powerful code scaffolding tools. To generate a new component, run:
+- Node.js 22 o superior
+- npm
 
 ```bash
-ng generate component component-name
+npm install
 ```
 
-For a complete list of available schematics (such as `components`, `directives`, or `pipes`), run:
+`npm install` también activa el hook de pre-commit (script `prepare`).
 
-```bash
-ng generate --help
+## Scripts
+
+| Script                 | Descripción                                                                   |
+| ---------------------- | ----------------------------------------------------------------------------- |
+| `npm start`            | Servidor de desarrollo con el backend **local** (`proxy-local.conf.json`).    |
+| `npm run start:remote` | Servidor de desarrollo con el backend **remoto** (`proxy.conf.json`).         |
+| `npm run build`        | Build de producción en `dist/ng-tcs-bp`.                                      |
+| `npm run watch`        | Build de desarrollo que se recompila al guardar.                              |
+| `npm test`             | Pruebas unitarias en modo observación.                                        |
+| `npm run test:ci`      | Pruebas una sola vez con cobertura (mínimo 95%); reporte HTML en `coverage/`. |
+| `npm run lint`         | ESLint sobre `src/**/*.ts` y `src/**/*.html`, incluidas las reglas de capas.  |
+| `npm run format`       | Formatea todo el proyecto con Prettier.                                       |
+| `npm run format:check` | Comprueba el formato sin modificar archivos.                                  |
+
+## Backend y proxies
+
+En desarrollo la aplicación llama siempre a `/api` (`environment.development.ts`) y el proxy de `ng serve` redirige esas peticiones, reescribiendo `/api` a `/ipf-msa-productosfinancieros`:
+
+| Comando                | Proxy                   | Backend                               |
+| ---------------------- | ----------------------- | ------------------------------------- |
+| `npm start`            | `proxy-local.conf.json` | `http://localhost:3002`               |
+| `npm run start:remote` | `proxy.conf.json`       | Servidor remoto de desarrollo (HTTPS) |
+
+La aplicación queda en `http://localhost:4200/`.
+
+En producción no hay proxy: `environment.ts` define la URL completa del microservicio.
+
+### Variables de entorno
+
+Ambos archivos de `src/environments/` cumplen la interfaz `Environment`:
+
+| Variable   | Uso                                               |
+| ---------- | ------------------------------------------------- |
+| `apiUrl`   | URL base del API (`/api` en desarrollo).          |
+| `authorId` | Valor de la cabecera `authorId` que exige el API. |
+
+Se leen a través de los tokens `API_BASE_URL` y `AUTHOR_ID` (`infrastructure/config`), nunca directamente desde los componentes.
+
+## Arquitectura
+
+El código de `src/app` está organizado en capas. Cada capa tiene un alias en `tsconfig.json`:
+
+```text
+src/app
+├── domain/          @domain          Modelos, entidades, peticiones y respuestas (TypeScript puro)
+├── application/     @application     Contratos, casos de uso, repositorios, mappers y reglas de negocio
+├── infrastructure/  @infrastructure  Adaptadores HTTP, interceptores, configuración e inyección de dependencias
+└── presentation/    @presentation    Componentes, páginas, estado (signals) y validadores de formularios
 ```
 
-## Building
+Dirección de las dependencias:
 
-To build the project run:
-
-```bash
-ng build
+```text
+presentation ──► application ──► domain
+                     ▲
+infrastructure ──────┘  (implementa los contratos de application)
 ```
 
-This will compile your project and store the build artifacts in the `dist/` directory. By default, the production build optimizes your application for performance and speed.
+- **domain** no depende de ninguna otra capa ni de Angular.
+- **application** define contratos (`IProductsAdapter`, `IProductsRepository`, `IProductsInteractor`) como clases abstractas, que sirven también de token de inyección.
+- **infrastructure** implementa esos contratos y los registra en `PRODUCTS_IOC` (`app.config.ts`).
+- **presentation** solo usa los casos de uso de `@application`; nunca importa de `@infrastructure`.
 
-## Running unit tests
+Flujo de una petición:
 
-To execute unit tests with the [Vitest](https://vitest.dev/) test runner, use the following command:
-
-```bash
-ng test
+```text
+Página / Store ─► Caso de uso ─► Interactor ─► Repositorio ─► Adaptador HTTP ─► API
+                                                  (ProductMapper: entidad del API ⇄ modelo de dominio)
 ```
 
-## Running end-to-end tests
+ESLint (`no-restricted-imports` en `eslint.config.js`) hace cumplir estas reglas.
 
-For end-to-end (e2e) testing, run:
+## Convenciones
 
-```bash
-ng e2e
-```
+### Nombres de archivos
 
-Angular CLI does not come with an end-to-end testing framework by default. You can choose one that suits your needs.
+| Tipo          | Archivo                                          | Clase / símbolo     |
+| ------------- | ------------------------------------------------ | ------------------- |
+| Componente    | `{nombre}.component.ts/html/scss`                | `{Nombre}Component` |
+| Página (ruta) | `{nombre}.page.ts/html/scss`                     | `{Nombre}Page`      |
+| Servicio      | `{nombre}.service.ts`                            | `{Nombre}Service`   |
+| Estado        | `{nombre}.store.ts`                              | `{Nombre}Store`     |
+| Caso de uso   | `{accion}.usecase.ts`                            | `{Accion}UseCase`   |
+| Pruebas       | `{archivo}.spec.ts`, junto al archivo que prueba |                     |
 
-## Additional Resources
+El componente raíz se mantiene como `app.ts` (`App`), tal como lo genera Angular CLI.
 
-For more information on using the Angular CLI, including detailed command references, visit the [Angular CLI Overview and Command Reference](https://angular.dev/tools/cli) page.
+### Barriles (`index.ts`)
+
+Cada carpeta expone su contenido a través de un `index.ts`, y las importaciones pasan siempre por los barriles:
+
+- Dentro de la misma feature: ruta relativa al barril (`../../state`, `../../components`).
+- Entre módulos o capas: alias (`@application`, `@presentation/shared`).
+- Las pruebas importan directamente el archivo que prueban (`./products.store`).
+
+Dos excepciones, para no romper la carga diferida:
+
+- Las rutas diferidas (`products.routes.ts`) importan cada página desde su archivo, y `products/index.ts` no reexporta `pages`.
+- `app.ts` importa el snackbar desde `@presentation/shared/components/snackbar`: el barril completo `@presentation/shared` arrastraría todos los componentes compartidos al bundle inicial.
+
+### Estilo de código
+
+- Componentes standalone con `ChangeDetectionStrategy.OnPush` y signals (`input`, `output`, `computed`).
+- Documentación TSDoc en español.
+- Prettier y ESLint se aplican automáticamente en cada commit (husky y lint-staged).
+
+## Calidad
+
+El workflow de GitHub Actions (`.github/workflows/ci.yml`) se ejecuta en cada pull request y en cada push a `main`:
+
+1. `npm run format:check`
+2. `npm run lint`
+3. `npm run test:ci` (falla si la cobertura baja del 95%)
+4. `npm run build`
+
+El reporte de cobertura se publica como artefacto del workflow.

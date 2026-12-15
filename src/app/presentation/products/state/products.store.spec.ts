@@ -109,9 +109,84 @@ describe('ProductsStore', () => {
       expect(store.filtered().map(({ id }) => id)).toEqual(['inv-1']);
     });
 
-    it('visible limita los resultados al tamaño de página', () => {
-      store.pageSize.set(2);
-      expect(store.visible().map(({ id }) => id)).toEqual(['trj-1', 'cta-1']);
+    it('totalResults cuenta los productos filtrados', () => {
+      expect(store.totalResults()).toBe(3);
+      store.searchTerm.set('tarjeta');
+      expect(store.totalResults()).toBe(1);
+    });
+  });
+
+  describe('paginación', () => {
+    beforeEach(() => {
+      getProducts.execute.mockReturnValue(
+        of(Array.from({ length: 12 }, (_, i) => product(`p${i}`))),
+      );
+      store.load();
+    });
+
+    const visibleIds = () => store.visible().map(({ id }) => id);
+
+    it('empieza en la primera página', () => {
+      expect(store.page()).toBe(1);
+      expect(store.totalPages()).toBe(3);
+      expect(visibleIds()).toEqual(['p0', 'p1', 'p2', 'p3', 'p4']);
+    });
+
+    it('nextPage y previousPage recorren las páginas', () => {
+      store.nextPage();
+      expect(store.page()).toBe(2);
+      expect(visibleIds()).toEqual(['p5', 'p6', 'p7', 'p8', 'p9']);
+
+      store.nextPage();
+      expect(visibleIds()).toEqual(['p10', 'p11']);
+
+      store.previousPage();
+      expect(store.page()).toBe(2);
+    });
+
+    it('no pasa de la primera ni de la última página', () => {
+      store.previousPage();
+      expect(store.page()).toBe(1);
+
+      store.goToPage(99);
+      expect(store.page()).toBe(3);
+      store.nextPage();
+      expect(store.page()).toBe(3);
+
+      store.goToPage(-4);
+      expect(store.page()).toBe(1);
+    });
+
+    it('hay al menos una página aunque no haya resultados', () => {
+      store.searchTerm.set('no existe');
+      expect(store.totalPages()).toBe(1);
+      expect(store.page()).toBe(1);
+      expect(store.visible()).toEqual([]);
+    });
+
+    it('vuelve a la primera página al cambiar la búsqueda', () => {
+      store.goToPage(3);
+      store.searchTerm.set('p1');
+      expect(store.page()).toBe(1);
+    });
+
+    it('vuelve a la primera página al cambiar el tamaño de página', () => {
+      store.goToPage(2);
+      store.pageSize.set(10);
+      expect(store.page()).toBe(1);
+      expect(store.totalPages()).toBe(2);
+    });
+
+    it('se ajusta a la última página si esta queda vacía al eliminar', () => {
+      store.goToPage(3);
+      store.requestDeletion(product('p10'));
+      store.confirmDeletion();
+      store.requestDeletion(product('p11'));
+      store.confirmDeletion();
+
+      expect(store.totalPages()).toBe(2);
+      expect(store.page()).toBe(2);
+      expect(visibleIds()).toEqual(['p5', 'p6', 'p7', 'p8', 'p9']);
     });
   });
 

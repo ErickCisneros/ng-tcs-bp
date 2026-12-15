@@ -1,4 +1,4 @@
-import { Injectable, computed, inject, signal } from '@angular/core';
+import { Injectable, computed, inject, linkedSignal, signal } from '@angular/core';
 import { DeleteProductUseCase, GetProductsUseCase } from '@application';
 import { ProductModel } from '@domain';
 import { SnackbarService } from '@presentation/shared';
@@ -11,7 +11,7 @@ export const PAGE_SIZE_OPTIONS = [5, 10, 20] as const;
  * Estado compartido (basado en signals) del listado de productos.
  *
  * @remarks
- * Gestiona la carga, la búsqueda, la paginación, la eliminación con confirmación y el
+ * Gestiona la carga, la búsqueda, la paginación por páginas, la eliminación con confirmación y el
  * orden de los productos creados o editados recientemente, que se muestran primero.
  */
 @Injectable({ providedIn: 'root' })
@@ -28,7 +28,7 @@ export class ProductsStore {
   readonly error = signal<string | null>(null);
   /** Texto de búsqueda introducido por el usuario. */
   readonly searchTerm = signal('');
-  /** Cantidad máxima de productos a mostrar. */
+  /** Cantidad de productos por página. */
   readonly pageSize = signal<number>(PAGE_SIZE_OPTIONS[0]);
 
   /** Producto cuya eliminación espera confirmación, o `null`. */
@@ -53,8 +53,39 @@ export class ProductsStore {
       ),
     );
   });
-  /** Productos filtrados limitados a {@link ProductsStore.pageSize}. */
-  readonly visible = computed(() => this.filtered().slice(0, this.pageSize()));
+  /** Cantidad total de productos que coinciden con la búsqueda. */
+  readonly totalResults = computed(() => this.filtered().length);
+
+  /** Cantidad de páginas (al menos una, aunque no haya resultados). */
+  readonly totalPages = computed(() =>
+    Math.max(1, Math.ceil(this.totalResults() / this.pageSize())),
+  );
+
+  /**
+   * Página solicitada (empezando en 1).
+   *
+   * @remarks
+   * Vuelve a la primera página cada vez que cambian la búsqueda o el tamaño de página.
+   */
+  private readonly requestedPage = linkedSignal({
+    source: () => ({ term: this.searchTerm(), size: this.pageSize() }),
+    computation: () => 1,
+  });
+
+  /**
+   * Página actual (empezando en 1).
+   *
+   * @remarks
+   * Se limita a {@link ProductsStore.totalPages} para no quedar en una página vacía, por
+   * ejemplo al eliminar el único producto de la última página.
+   */
+  readonly page = computed(() => Math.min(this.requestedPage(), this.totalPages()));
+
+  /** Productos de la página actual. */
+  readonly visible = computed(() => {
+    const start = (this.page() - 1) * this.pageSize();
+    return this.filtered().slice(start, start + this.pageSize());
+  });
 
   /** Identificadores de los productos creados o editados recientemente, del más reciente al más antiguo. */
   private readonly recentIds = signal<string[]>([]);
@@ -81,6 +112,25 @@ export class ProductsStore {
         next: (products) => this.products.set(products),
         error: (error: Error) => this.error.set(error.message),
       });
+  }
+
+  /**
+   * Va a una página concreta, limitada al rango disponible.
+   *
+   * @param page - Número de página (empezando en 1).
+   */
+  goToPage(page: number): void {
+    this.requestedPage.set(Math.min(Math.max(1, page), this.totalPages()));
+  }
+
+  /** Va a la página siguiente, si existe. */
+  nextPage(): void {
+    this.goToPage(this.page() + 1);
+  }
+
+  /** Va a la página anterior, si existe. */
+  previousPage(): void {
+    this.goToPage(this.page() - 1);
   }
 
   /**

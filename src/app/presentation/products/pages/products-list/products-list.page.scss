@@ -41,6 +41,42 @@
   color: var(--color-muted);
 }
 
+.pagination {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.pagination__button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  background: var(--color-surface);
+  font: inherit;
+  font-size: 18px;
+  line-height: 1;
+  color: var(--color-navy);
+  cursor: pointer;
+
+  &:hover:not(:disabled) {
+    background: var(--color-bg);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--color-navy);
+  }
+
+  &:disabled {
+    color: var(--color-muted);
+    cursor: not-allowed;
+    opacity: 0.5;
+  }
+}
+
 .select {
   padding: var(--space-1) var(--space-2);
   border: 1px solid var(--color-border);

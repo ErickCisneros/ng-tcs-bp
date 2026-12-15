@@ -4,7 +4,7 @@ import { DeleteProductUseCase, GetProductsUseCase } from '@application';
 import { ProductModel } from '@domain';
 import { SnackbarService } from '@presentation/shared';
 import { of, throwError } from 'rxjs';
-import { ProductsListPage } from './products-list.page';
+import { ProductsListPage, SEARCH_DEBOUNCE_MS } from './products-list.page';
 
 const product = (id: string, name: string): ProductModel => ({
   id,
@@ -26,6 +26,17 @@ describe('ProductsListPage', () => {
   let router: Router;
 
   const rows = () => element.querySelectorAll('app-product-table tbody tr');
+  const resultsLabel = () => element.querySelector('.card__footer > span')?.textContent?.trim();
+  const pageStatus = () => element.querySelector('.pagination__status')?.textContent?.trim();
+  const previousButton = () =>
+    element.querySelector<HTMLButtonElement>('[aria-label="Página anterior"]')!;
+  const nextButton = () =>
+    element.querySelector<HTMLButtonElement>('[aria-label="Página siguiente"]')!;
+  const search = async (term: string) => {
+    const input = element.querySelector<HTMLInputElement>('input[type="search"]')!;
+    input.value = term;
+    input.dispatchEvent(new Event('input'));
+  };
   const dialog = () => element.querySelector('dialog')!;
   const modalButton = (label: string) =>
     [...element.querySelectorAll<HTMLButtonElement>('.modal__actions button')].find(
@@ -71,11 +82,25 @@ describe('ProductsListPage', () => {
     vi.spyOn(router, 'navigate').mockResolvedValue(true);
   });
 
-  it('carga los productos al iniciar y muestra los 5 primeros', async () => {
+  it('carga los productos al iniciar y muestra la primera página', async () => {
     await create();
     expect(getProducts.execute).toHaveBeenCalledTimes(1);
     expect(rows()).toHaveLength(5);
-    expect(element.querySelector('.card__footer span')?.textContent?.trim()).toBe('5 Resultados');
+    expect(resultsLabel()).toBe('7 Resultados');
+    expect(pageStatus()).toBe('Página 1 de 2');
+  });
+
+  it('usa el singular cuando hay un solo resultado', async () => {
+    getProducts.execute.mockReturnValue(of([product('unico', 'Único')]));
+    await create();
+    expect(resultsLabel()).toBe('1 Resultado');
+  });
+
+  it('usa el plural cuando no hay resultados', async () => {
+    getProducts.execute.mockReturnValue(of([]));
+    await create();
+    expect(resultsLabel()).toBe('0 Resultados');
+    expect(pageStatus()).toBe('Página 1 de 1');
   });
 
   it('enlaza el botón «Agregar» con el formulario de registro', async () => {
@@ -86,16 +111,84 @@ describe('ProductsListPage', () => {
     expect(link?.getAttribute('href')).toBe('/products/new');
   });
 
-  it('filtra los productos al escribir en el buscador', async () => {
-    await create();
-    const search = element.querySelector<HTMLInputElement>('input[type="search"]')!;
-    search.value = 'producto 3';
-    search.dispatchEvent(new Event('input'));
-    await fixture.whenStable();
+  describe('búsqueda', () => {
+    beforeEach(async () => {
+      await create();
+      vi.useFakeTimers();
+    });
+    afterEach(() => vi.useRealTimers());
 
-    expect(rows()).toHaveLength(1);
-    expect(rows()[0].textContent).toContain('Producto 3');
-    expect(element.querySelector('.card__footer span')?.textContent?.trim()).toBe('1 Resultados');
+    it(`filtra ${SEARCH_DEBOUNCE_MS} ms después de la última tecla`, async () => {
+      await search('producto 3');
+      await vi.advanceTimersByTimeAsync(SEARCH_DEBOUNCE_MS - 1);
+      fixture.detectChanges();
+      expect(rows()).toHaveLength(5);
+
+      await vi.advanceTimersByTimeAsync(1);
+      fixture.detectChanges();
+      expect(rows()).toHaveLength(1);
+      expect(rows()[0].textContent).toContain('Producto 3');
+      expect(resultsLabel()).toBe('1 Resultado');
+    });
+
+    it('solo aplica el último término cuando se escribe seguido', async () => {
+      await search('producto 1');
+      await vi.advanceTimersByTimeAsync(SEARCH_DEBOUNCE_MS - 50);
+      await search('producto 6');
+      await vi.advanceTimersByTimeAsync(SEARCH_DEBOUNCE_MS - 50);
+      fixture.detectChanges();
+      expect(rows()).toHaveLength(5);
+
+      await vi.advanceTimersByTimeAsync(50);
+      fixture.detectChanges();
+      expect(rows()).toHaveLength(1);
+      expect(rows()[0].textContent).toContain('Producto 6');
+    });
+  });
+
+  describe('paginación', () => {
+    beforeEach(() => create());
+
+    it('deshabilita «anterior» en la primera página', () => {
+      expect(previousButton().disabled).toBe(true);
+      expect(nextButton().disabled).toBe(false);
+    });
+
+    it('muestra los productos restantes en la página siguiente', async () => {
+      nextButton().click();
+      await fixture.whenStable();
+
+      expect(pageStatus()).toBe('Página 2 de 2');
+      expect([...rows()].map((row) => row.querySelectorAll('td')[1].textContent?.trim())).toEqual([
+        'Producto 5',
+        'Producto 6',
+      ]);
+      expect(nextButton().disabled).toBe(true);
+      expect(previousButton().disabled).toBe(false);
+    });
+
+    it('vuelve a la página anterior', async () => {
+      nextButton().click();
+      await fixture.whenStable();
+      previousButton().click();
+      await fixture.whenStable();
+
+      expect(pageStatus()).toBe('Página 1 de 2');
+      expect(rows()[0].textContent).toContain('Producto 0');
+    });
+
+    it('vuelve a la primera página al cambiar la búsqueda', async () => {
+      nextButton().click();
+      await fixture.whenStable();
+
+      vi.useFakeTimers();
+      await search('producto');
+      await vi.advanceTimersByTimeAsync(SEARCH_DEBOUNCE_MS);
+      fixture.detectChanges();
+      vi.useRealTimers();
+
+      expect(pageStatus()).toBe('Página 1 de 2');
+    });
   });
 
   it('cambia la cantidad de registros mostrados', async () => {
@@ -107,6 +200,7 @@ describe('ProductsListPage', () => {
     select.dispatchEvent(new Event('change'));
     await fixture.whenStable();
     expect(rows()).toHaveLength(7);
+    expect(pageStatus()).toBe('Página 1 de 1');
   });
 
   it('muestra el error de carga y permite reintentar', async () => {
