@@ -22,3 +22,19 @@ export const isReleaseDateValid = (release: string, today: string = todayIsoDate
 
 export const isRevisionDateValid = (release: string, revision: string): boolean =>
   revision === addOneYear(release);
+
+const ALLOWED_PROTOCOLS = ['http:', 'https:'];
+
+export const isHttpUrl = (value: string): boolean => {
+  if (/\s/.test(value)) {
+    return false;
+  }
+  try {
+    const { protocol, hostname } = new URL(value);
+    return (
+      ALLOWED_PROTOCOLS.includes(protocol) && (hostname === 'localhost' || hostname.includes('.'))
+    );
+  } catch {
+    return false;
+  }
+};

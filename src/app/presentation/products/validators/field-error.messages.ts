@@ -9,6 +9,7 @@ const ERROR_MESSAGES: Record<string, MessageResolver> = {
   idTaken: () => 'ID no válido! Este ID ya existe.',
   idVerification: () => 'No se pudo verificar el ID!',
   releaseDate: () => 'La fecha debe ser hoy o posterior!',
+  url: () => 'Ingresa una URL válida (http o https)!',
 };
 
 export const resolveFieldError = (errors: ValidationErrors | null): string | null => {

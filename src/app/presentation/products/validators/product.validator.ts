@@ -1,5 +1,5 @@
 import { AsyncValidatorFn, ValidatorFn, Validators } from '@angular/forms';
-import { PRODUCT_RULES, VerifyProductIdUseCase, isReleaseDateValid } from '@application';
+import { PRODUCT_RULES, VerifyProductIdUseCase, isHttpUrl, isReleaseDateValid } from '@application';
 import { catchError, map, of, switchMap, timer } from 'rxjs';
 
 const ID_VERIFICATION_DEBOUNCE_MS = 400;
@@ -23,6 +23,11 @@ export const productIdAvailableValidator =
     );
   };
 
+export const logoUrlValidator: ValidatorFn = (control) => {
+  const value = control.value as string;
+  return !value || isHttpUrl(value) ? null : { url: true };
+};
+
 export const PRODUCT_FIELD_VALIDATORS: Record<
   'id' | 'name' | 'description' | 'logo' | 'releaseDate',
   ValidatorFn[]
@@ -42,6 +47,6 @@ export const PRODUCT_FIELD_VALIDATORS: Record<
     Validators.minLength(PRODUCT_RULES.description.min),
     Validators.maxLength(PRODUCT_RULES.description.max),
   ],
-  logo: [Validators.required],
+  logo: [Validators.required, logoUrlValidator],
   releaseDate: [Validators.required, releaseDateValidator],
 };
