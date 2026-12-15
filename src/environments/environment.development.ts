@@ -1,14 +1,14 @@
+import { Environment } from './environment.model';
+
 /**
- * Variables de entorno de la aplicación.
+ * Variables de entorno de desarrollo (`ng serve`, `ng test`).
  *
  * @remarks
- * Angular reemplaza este archivo según la configuración de compilación
- * (`environment.ts` para producción y `environment.development.ts` para desarrollo).
+ * Las peticiones van a `/api` y el proxy de desarrollo las redirige:
+ * - `npm start` usa `proxy-local.conf.json` (backend local en `localhost:3002`).
+ * - `npm run start:remote` usa `proxy.conf.json` (backend remoto).
  */
-export const environment = {
-  /** Identificador del autor enviado en la cabecera `authorId` de las peticiones. */
-  authorId: '12345678',
-  /** URL base del microservicio de productos financieros. */
-  financialProductsApiUrl:
-    'https://tribu-ti-staffing-desarrollo-afangwbmcrhucqfh.z01.azurefd.net/ipf-msa-productosfinancieros',
+export const environment: Environment = {
+  apiUrl: '/api',
+  authorId: 'bp-author-001',
 };

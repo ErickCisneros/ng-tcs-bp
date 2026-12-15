@@ -1,14 +1,14 @@
+import { Environment } from './environment.model';
+
 /**
- * Variables de entorno de la aplicación.
+ * Variables de entorno de producción.
  *
  * @remarks
- * Angular reemplaza este archivo según la configuración de compilación
- * (`environment.ts` para producción y `environment.development.ts` para desarrollo).
+ * En la configuración `development` Angular reemplaza este archivo por
+ * `environment.development.ts` (ver `fileReplacements` en `angular.json`).
  */
-export const environment = {
-  /** Identificador del autor enviado en la cabecera `authorId` de las peticiones. */
-  authorId: '12345678',
-  /** URL base del microservicio de productos financieros. */
-  financialProductsApiUrl:
+export const environment: Environment = {
+  apiUrl:
     'https://tribu-ti-staffing-desarrollo-afangwbmcrhucqfh.z01.azurefd.net/ipf-msa-productosfinancieros',
+  authorId: 'bp-author-001',
 };
