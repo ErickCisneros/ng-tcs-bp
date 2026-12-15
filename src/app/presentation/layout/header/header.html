@@ -1,4 +1,16 @@
 <header class="header">
+  <div class="header__start">
+    @if (showBack()) {
+      <a
+        class="back"
+        routerLink="/products"
+      >
+        <span aria-hidden="true">&larr;</span>
+        Regresar
+      </a>
+    }
+  </div>
+
   <div
     class="logo"
     role="img"
@@ -14,4 +26,6 @@
       >BANCO<br />PICHINCHA</span
     >
   </div>
+
+  <div></div>
 </header>

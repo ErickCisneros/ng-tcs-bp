@@ -9,8 +9,13 @@
   color: var(--color-navy);
 }
 
+.field__error-slot {
+  min-height: 18px;
+}
+
 .field__error {
   margin: 0;
   font-size: 12px;
+  line-height: 18px;
   color: var(--color-danger);
 }

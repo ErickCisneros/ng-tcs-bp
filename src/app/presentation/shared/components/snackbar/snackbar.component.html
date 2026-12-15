@@ -1,0 +1,19 @@
+<div
+  class="snackbar-region"
+  role="status"
+  aria-live="polite"
+>
+  @for (message of messages(); track message.id) {
+    <div class="snackbar">
+      <span>{{ message.text }}</span>
+      <button
+        type="button"
+        class="snackbar__close"
+        aria-label="Cerrar notificación"
+        (click)="snackbar.dismiss()"
+      >
+        &times;
+      </button>
+    </div>
+  }
+</div>

@@ -7,8 +7,8 @@ const ERROR_MESSAGES: Record<string, MessageResolver> = {
   minlength: ({ requiredLength }) => `Mínimo ${requiredLength} caracteres!`,
   maxlength: ({ requiredLength }) => `Máximo ${requiredLength} caracteres!`,
   idTaken: () => 'ID no válido! Este ID ya existe.',
-  idVerification: () => 'No se pudo verificar el ID. Intenta nuevamente.',
-  releaseDate: () => 'La fecha debe ser igual o mayor a la fecha actual!',
+  idVerification: () => 'No se pudo verificar el ID!',
+  releaseDate: () => 'La fecha debe ser hoy o posterior!',
 };
 
 export const resolveFieldError = (errors: ValidationErrors | null): string | null => {

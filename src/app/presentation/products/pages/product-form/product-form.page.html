@@ -123,14 +123,16 @@
         </app-form-field>
       </div>
 
-      @if (submitError(); as message) {
-        <p
-          class="form-card__error"
-          role="alert"
-        >
-          {{ message }}
-        </p>
-      }
+      <div class="form-card__feedback">
+        @if (submitError(); as message) {
+          <p
+            class="form-card__error"
+            role="alert"
+          >
+            {{ message }}
+          </p>
+        }
+      </div>
 
       <div class="form-card__actions">
         <button

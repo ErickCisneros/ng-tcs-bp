@@ -1,6 +1,7 @@
 import { Injectable, computed, inject, signal } from '@angular/core';
 import { DeleteProductUseCase, GetProductsUseCase } from '@application';
 import { ProductModel } from '@domain';
+import { SnackbarService } from '@presentation/shared/services';
 import { finalize } from 'rxjs';
 
 export const PAGE_SIZE_OPTIONS = [5, 10, 20] as const;
@@ -9,6 +10,7 @@ export const PAGE_SIZE_OPTIONS = [5, 10, 20] as const;
 export class ProductsStore {
   private readonly getProducts = inject(GetProductsUseCase);
   private readonly deleteProduct = inject(DeleteProductUseCase);
+  private readonly snackbar = inject(SnackbarService);
 
   readonly products = signal<ProductModel[]>([]);
   readonly loading = signal(false);
@@ -23,16 +25,26 @@ export class ProductsStore {
   readonly filtered = computed(() => {
     const term = this.searchTerm().trim().toLowerCase();
     if (!term) {
-      return this.products();
+      return this.ordered();
     }
-    return this.products().filter((product) =>
+    return this.ordered().filter((product) =>
       [product.id, product.name, product.description].some((value) =>
         value.toLowerCase().includes(term),
       ),
     );
   });
-
   readonly visible = computed(() => this.filtered().slice(0, this.pageSize()));
+
+  private readonly recentIds = signal<string[]>([]);
+
+  private readonly ordered = computed(() => {
+    const recent = this.recentIds();
+    const rankOf = (id: string): number => {
+      const index = recent.indexOf(id);
+      return index === -1 ? recent.length : index;
+    };
+    return [...this.products()].sort((a, b) => rankOf(a.id) - rankOf(b.id));
+  });
 
   load(): void {
     this.loading.set(true);
@@ -75,9 +87,15 @@ export class ProductsStore {
       .subscribe({
         next: () => {
           this.products.update((products) => products.filter(({ id }) => id !== product.id));
+          this.recentIds.update((ids) => ids.filter((id) => id !== product.id));
           this.pendingDeletion.set(null);
+          this.snackbar.show(`Producto "${product.name}" eliminado con éxito`);
         },
         error: (error: Error) => this.deleteError.set(error.message),
       });
+  }
+
+  markAsRecent(id: string): void {
+    this.recentIds.update((ids) => [id, ...ids.filter((recentId) => recentId !== id)]);
   }
 }

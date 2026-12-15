@@ -21,6 +21,7 @@ import {
 import { ProductsStore } from '@presentation/products/state/products.store';
 import { ErrorBanner } from '@presentation/shared/components/error-banner/error-banner';
 import { FormFieldComponent } from '@presentation/shared/components/form-field/form-field.component';
+import { SnackbarService } from '@presentation/shared/services';
 import { finalize } from 'rxjs';
 import {
   PRODUCT_FIELD_VALIDATORS,
@@ -42,6 +43,7 @@ export class ProductFormPage implements OnInit {
   private readonly createProduct = inject(CreateProductUseCase);
   private readonly updateProduct = inject(UpdateProductUseCase);
   private readonly verifyProductId = inject(VerifyProductIdUseCase);
+  private readonly snackbar = inject(SnackbarService);
   protected readonly store = inject(ProductsStore);
 
   private readonly productId = this.route.snapshot.paramMap.get('id');
@@ -117,12 +119,19 @@ export class ProductFormPage implements OnInit {
     const request$ = this.isEdit
       ? this.updateProduct.execute(product)
       : this.createProduct.execute(product);
+    const successMessage = this.isEdit
+      ? `Producto "${product.name}" actualizado con éxito`
+      : `Producto "${product.name}" creado con éxito`;
 
     this.saving.set(true);
     this.submitError.set(null);
 
     request$.pipe(finalize(() => this.saving.set(false))).subscribe({
-      next: () => this.router.navigate(['/products']),
+      next: () => {
+        this.store.markAsRecent(product.id);
+        this.snackbar.show(successMessage);
+        this.router.navigate(['/products']);
+      },
       error: (error: Error) => this.submitError.set(error.message),
     });
   }

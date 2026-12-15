@@ -26,10 +26,14 @@
   padding: var(--space-4);
 }
 
-.form-card__error {
-  margin: 0;
+.form-card__feedback {
+  min-height: 24px;
   padding: 0 var(--space-4);
   text-align: center;
+}
+
+.form-card__error {
+  margin: 0;
   color: var(--color-danger);
 }
 
