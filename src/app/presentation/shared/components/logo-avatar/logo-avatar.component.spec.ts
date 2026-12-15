@@ -1,9 +1,9 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { LogoAvatar } from './logo-avatar';
+import { LogoAvatarComponent } from './logo-avatar.component';
 
-describe('LogoAvatar', () => {
-  let component: LogoAvatar;
-  let fixture: ComponentFixture<LogoAvatar>;
+describe('LogoAvatarComponent', () => {
+  let component: LogoAvatarComponent;
+  let fixture: ComponentFixture<LogoAvatarComponent>;
   let element: HTMLElement;
 
   const render = async (name: string, src = '') => {
@@ -14,10 +14,10 @@ describe('LogoAvatar', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [LogoAvatar],
+      imports: [LogoAvatarComponent],
     }).compileComponents();
 
-    fixture = TestBed.createComponent(LogoAvatar);
+    fixture = TestBed.createComponent(LogoAvatarComponent);
     component = fixture.componentInstance;
     element = fixture.nativeElement;
   });

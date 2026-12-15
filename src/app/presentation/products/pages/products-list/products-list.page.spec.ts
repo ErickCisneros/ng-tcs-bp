@@ -2,7 +2,7 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { Router, provideRouter } from '@angular/router';
 import { DeleteProductUseCase, GetProductsUseCase } from '@application';
 import { ProductModel } from '@domain';
-import { SnackbarService } from '@presentation/shared/services';
+import { SnackbarService } from '@presentation/shared';
 import { of, throwError } from 'rxjs';
 import { ProductsListPage } from './products-list.page';
 

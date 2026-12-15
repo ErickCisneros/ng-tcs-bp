@@ -9,8 +9,8 @@ import {
   todayIsoDate,
 } from '@application';
 import { ProductModel } from '@domain';
-import { ProductsStore } from '@presentation/products/state/products.store';
-import { SnackbarService } from '@presentation/shared/services';
+import { ProductsStore } from '../../state';
+import { SnackbarService } from '@presentation/shared';
 import { Subject, of, throwError } from 'rxjs';
 import { ProductFormPage } from './product-form.page';
 

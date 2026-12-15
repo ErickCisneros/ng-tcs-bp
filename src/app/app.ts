@@ -1,7 +1,9 @@
 import { Component, signal } from '@angular/core';
 import { RouterOutlet } from '@angular/router';
-import { HeaderComponent } from '@presentation/layout/header/header';
-import { SnackbarComponent } from '@presentation/shared/components/snackbar/snackbar.component';
+import { HeaderComponent } from '@presentation/layout';
+// Importación directa (no desde '@presentation/shared'): el barril completo arrastraría
+// todos los componentes compartidos al bundle inicial en lugar de a los chunks diferidos.
+import { SnackbarComponent } from '@presentation/shared/components/snackbar';
 
 /**
  * Componente raíz de la aplicación.

@@ -1,5 +1,5 @@
 import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
-import { SnackbarService } from '../../services/snackbar';
+import { SnackbarService } from '../../services';
 
 /** Muestra las notificaciones emitidas por {@link SnackbarService}. */
 @Component({

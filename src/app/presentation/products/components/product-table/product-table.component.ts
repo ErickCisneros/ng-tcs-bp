@@ -1,15 +1,15 @@
 import { DatePipe } from '@angular/common';
 import { ChangeDetectionStrategy, Component, input, output } from '@angular/core';
 import { ProductModel } from '@domain';
-import { LogoAvatar } from '@presentation/shared/components/logo-avatar/logo-avatar';
-import { ProductRowMenuComponent } from '../product-row-menu/product-row-menu.component';
+import { LogoAvatarComponent } from '@presentation/shared';
+import { ProductRowMenuComponent } from '../product-row-menu';
 
 /** Tabla de productos financieros con estado de carga (skeleton) y menú de acciones por fila. */
 @Component({
   selector: 'app-product-table',
-  imports: [DatePipe, LogoAvatar, ProductRowMenuComponent],
-  templateUrl: './product-table.html',
-  styleUrl: './product-table.scss',
+  imports: [DatePipe, LogoAvatarComponent, ProductRowMenuComponent],
+  templateUrl: './product-table.component.html',
+  styleUrl: './product-table.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class ProductTableComponent {

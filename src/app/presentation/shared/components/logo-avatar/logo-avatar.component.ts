@@ -4,10 +4,10 @@ import { Component, computed, input, signal } from '@angular/core';
 @Component({
   imports: [],
   selector: 'app-logo-avatar',
-  styleUrl: './logo-avatar.scss',
-  templateUrl: './logo-avatar.html',
+  styleUrl: './logo-avatar.component.scss',
+  templateUrl: './logo-avatar.component.html',
 })
-export class LogoAvatar {
+export class LogoAvatarComponent {
   /** URL de la imagen del logo. */
   readonly src = input<string>('');
   /** Nombre del que se obtienen las iniciales. */

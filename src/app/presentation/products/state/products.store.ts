@@ -1,7 +1,7 @@
 import { Injectable, computed, inject, signal } from '@angular/core';
 import { DeleteProductUseCase, GetProductsUseCase } from '@application';
 import { ProductModel } from '@domain';
-import { SnackbarService } from '@presentation/shared/services';
+import { SnackbarService } from '@presentation/shared';
 import { finalize } from 'rxjs';
 
 /** Cantidades de registros por página que puede elegir el usuario. */
