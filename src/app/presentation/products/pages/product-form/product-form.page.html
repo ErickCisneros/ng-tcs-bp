@@ -8,11 +8,11 @@
 
   @if (notFound()) {
     <div class="form-card form-card--message">
-      <p>No se encontró el producto solicitado.</p>
+      <p>{{ 'products.form.notFound' | translate }}</p>
       <a
         class="btn btn--secondary"
         routerLink="/products"
-        >Volver al listado</a
+        >{{ 'products.form.backToList' | translate }}</a
       >
     </div>
   } @else {
@@ -22,12 +22,12 @@
       (ngSubmit)="submit()"
       novalidate
     >
-      <h1 class="form-card__title">{{ title }}</h1>
+      <h1 class="form-card__title">{{ title | translate }}</h1>
 
       <div class="form-card__grid">
         @let idError = errorOf(form.controls.id);
         <app-form-field
-          label="ID"
+          label="products.form.id"
           controlId="product-id"
           [error]="idError"
         >
@@ -44,7 +44,7 @@
 
         @let nameError = errorOf(form.controls.name);
         <app-form-field
-          label="Nombre"
+          label="products.form.name"
           controlId="product-name"
           [error]="nameError"
         >
@@ -61,7 +61,7 @@
 
         @let descriptionError = errorOf(form.controls.description);
         <app-form-field
-          label="Descripción"
+          label="products.form.description"
           controlId="product-description"
           [error]="descriptionError"
         >
@@ -78,7 +78,7 @@
 
         @let logoError = errorOf(form.controls.logo);
         <app-form-field
-          label="Logo"
+          label="products.form.logo"
           controlId="product-logo"
           [error]="logoError"
         >
@@ -95,7 +95,7 @@
 
         @let releaseError = errorOf(form.controls.releaseDate);
         <app-form-field
-          label="Fecha Liberación"
+          label="products.form.releaseDate"
           controlId="product-release"
           [error]="releaseError"
         >
@@ -111,7 +111,7 @@
         </app-form-field>
 
         <app-form-field
-          label="Fecha Revisión"
+          label="products.form.revisionDate"
           controlId="product-revision"
         >
           <input
@@ -129,7 +129,7 @@
             class="form-card__error"
             role="alert"
           >
-            {{ message }}
+            {{ message | translate }}
           </p>
         }
       </div>
@@ -140,14 +140,14 @@
           class="btn btn--secondary"
           (click)="reset()"
         >
-          Reiniciar
+          {{ 'products.form.reset' | translate }}
         </button>
         <button
           type="submit"
           class="btn btn--primary"
           [disabled]="form.invalid || form.pending || saving()"
         >
-          {{ submitLabel }}
+          {{ submitLabel | translate }}
         </button>
       </div>
     </form>

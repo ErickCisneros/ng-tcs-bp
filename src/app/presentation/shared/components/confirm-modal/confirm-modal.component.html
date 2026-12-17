@@ -12,14 +12,14 @@
       id="confirm-modal-message"
       class="modal__message"
     >
-      {{ message() }}
+      {{ message() | translate: messageParams() }}
     </p>
     @if (errorMessage(); as error) {
       <p
         class="modal__error"
         role="alert"
       >
-        {{ error }}
+        {{ error | translate }}
       </p>
     }
   </div>
@@ -30,7 +30,7 @@
       [disabled]="busy()"
       (click)="requestCancel()"
     >
-      {{ cancelLabel() }}
+      {{ cancelLabel() | translate }}
     </button>
     <button
       type="button"
@@ -38,7 +38,7 @@
       [disabled]="busy()"
       (click)="confirmed.emit()"
     >
-      {{ confirmLabel() }}
+      {{ confirmLabel() | translate }}
     </button>
   </div>
 </dialog>

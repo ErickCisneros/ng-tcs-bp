@@ -24,7 +24,7 @@ export class ProductsStore {
   readonly products = signal<ProductModel[]>([]);
   /** Indica si hay una carga en curso. */
   readonly loading = signal(false);
-  /** Mensaje del último error de carga, o `null`. */
+  /** Clave de traducción del último error de carga, o `null`. */
   readonly error = signal<string | null>(null);
   /** Texto de búsqueda introducido por el usuario. */
   readonly searchTerm = signal('');
@@ -35,7 +35,7 @@ export class ProductsStore {
   readonly pendingDeletion = signal<ProductModel | null>(null);
   /** Indica si hay una eliminación en curso. */
   readonly deleting = signal(false);
-  /** Mensaje del último error de eliminación, o `null`. */
+  /** Clave de traducción del último error de eliminación, o `null`. */
   readonly deleteError = signal<string | null>(null);
 
   /**
@@ -176,7 +176,7 @@ export class ProductsStore {
           this.products.update((products) => products.filter(({ id }) => id !== product.id));
           this.recentIds.update((ids) => ids.filter((id) => id !== product.id));
           this.pendingDeletion.set(null);
-          this.snackbar.show(`Producto "${product.name}" eliminado con éxito`);
+          this.snackbar.show('products.messages.deleted', { name: product.name });
         },
         error: (error: Error) => this.deleteError.set(error.message),
       });

@@ -1,9 +1,11 @@
 import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
-import { SnackbarService } from '../../services';
+import { TranslatePipe } from '@ngx-translate/core';
+import { SnackbarService } from '../../services/snackbar';
 
 /** Muestra las notificaciones emitidas por {@link SnackbarService}. */
 @Component({
   selector: 'app-snackbar',
+  imports: [TranslatePipe],
   templateUrl: './snackbar.component.html',
   styleUrl: './snackbar.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,

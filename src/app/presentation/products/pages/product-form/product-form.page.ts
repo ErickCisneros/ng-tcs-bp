@@ -18,7 +18,13 @@ import {
   addOneYear,
   todayIsoDate,
 } from '@application';
-import { ErrorBannerComponent, FormFieldComponent, SnackbarService } from '@presentation/shared';
+import { TranslatePipe } from '@ngx-translate/core';
+import {
+  ErrorBannerComponent,
+  FormFieldComponent,
+  SnackbarService,
+  TranslatableMessage,
+} from '@presentation/shared';
 import { finalize } from 'rxjs';
 import { ProductsStore } from '../../state';
 import {
@@ -38,7 +44,13 @@ import {
  */
 @Component({
   selector: 'app-product-form',
-  imports: [ReactiveFormsModule, RouterLink, ErrorBannerComponent, FormFieldComponent],
+  imports: [
+    ReactiveFormsModule,
+    RouterLink,
+    TranslatePipe,
+    ErrorBannerComponent,
+    FormFieldComponent,
+  ],
   templateUrl: './product-form.page.html',
   styleUrl: './product-form.page.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -58,16 +70,16 @@ export class ProductFormPage implements OnInit {
   private readonly productId = this.route.snapshot.paramMap.get('id');
   /** `true` si la página está en modo edición. */
   protected readonly isEdit = this.productId !== null;
-  /** Título de la página según el modo. */
-  protected readonly title = this.isEdit ? 'Formulario de Edición' : 'Formulario de Registro';
-  /** Texto del botón de envío según el modo. */
-  protected readonly submitLabel = this.isEdit ? 'Guardar' : 'Agregar';
+  /** Clave de traducción del título de la página según el modo. */
+  protected readonly title = this.isEdit ? 'products.form.editTitle' : 'products.form.createTitle';
+  /** Clave de traducción del botón de envío según el modo. */
+  protected readonly submitLabel = this.isEdit ? 'products.form.save' : 'products.form.create';
   /** Fecha de hoy (`yyyy-MM-dd`), usada como mínimo del selector de fecha. */
   protected readonly today = todayIsoDate();
 
   /** Indica si hay un guardado en curso. */
   protected readonly saving = signal(false);
-  /** Mensaje del último error de guardado, o `null`. */
+  /** Clave de traducción del último error de guardado, o `null`. */
   protected readonly submitError = signal<string | null>(null);
 
   /** Producto a editar, buscado en el store por `productId`. */
@@ -126,9 +138,9 @@ export class ProductFormPage implements OnInit {
    * Obtiene el mensaje de error de un control, solo si el usuario ya interactuó con él.
    *
    * @param control - Control del formulario.
-   * @returns Mensaje de error a mostrar, o `null`.
+   * @returns Mensaje de error a traducir y mostrar, o `null`.
    */
-  protected errorOf(control: AbstractControl): string | null {
+  protected errorOf(control: AbstractControl): TranslatableMessage | null {
     return control.touched || control.dirty ? resolveFieldError(control.errors) : null;
   }
 
@@ -156,9 +168,7 @@ export class ProductFormPage implements OnInit {
     const request$ = this.isEdit
       ? this.updateProduct.execute(product)
       : this.createProduct.execute(product);
-    const successMessage = this.isEdit
-      ? `Producto "${product.name}" actualizado con éxito`
-      : `Producto "${product.name}" creado con éxito`;
+    const successMessage = this.isEdit ? 'products.messages.updated' : 'products.messages.created';
 
     this.saving.set(true);
     this.submitError.set(null);
@@ -166,7 +176,7 @@ export class ProductFormPage implements OnInit {
     request$.pipe(finalize(() => this.saving.set(false))).subscribe({
       next: () => {
         this.store.markAsRecent(product.id);
-        this.snackbar.show(successMessage);
+        this.snackbar.show(successMessage, { name: product.name });
         this.router.navigate(['/products']);
       },
       error: (error: Error) => this.submitError.set(error.message),

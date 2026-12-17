@@ -2,7 +2,7 @@
   <img
     class="avatar"
     [src]="src()"
-    [alt]="'Logo de ' + name()"
+    [alt]="'products.table.logoAlt' | translate: { name: name() }"
     loading="lazy"
     (error)="failedSrc.set(src())"
   />

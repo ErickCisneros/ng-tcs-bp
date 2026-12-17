@@ -265,7 +265,9 @@ describe('ProductsStore', () => {
       expect(store.products().map(({ id }) => id)).toEqual(['b', 'c']);
       expect(store.filtered().map(({ id }) => id)).toEqual(['b', 'c']);
       expect(store.pendingDeletion()).toBeNull();
-      expect(snackbar.show).toHaveBeenCalledWith('Producto "Producto a" eliminado con éxito');
+      expect(snackbar.show).toHaveBeenCalledWith('products.messages.deleted', {
+        name: 'Producto a',
+      });
     });
 
     it('confirmDeletion mantiene el producto y guarda el error si falla', () => {

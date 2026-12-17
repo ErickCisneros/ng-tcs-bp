@@ -91,7 +91,8 @@
               "branches": 95,
               "functions": 95,
               "lines": 95
-            }
+            },
+            "providersFile": "src/testing/test-providers.ts"
           }
         },
         "lint": {

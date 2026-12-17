@@ -1,12 +1,13 @@
 import { Component, signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { TranslatableMessage } from '../../i18n';
 import { FormFieldComponent } from './form-field.component';
 
 @Component({
   imports: [FormFieldComponent],
   template: `
     <app-form-field
-      label="Nombre"
+      label="products.form.name"
       controlId="product-name"
       [error]="error()"
     >
@@ -15,7 +16,7 @@ import { FormFieldComponent } from './form-field.component';
   `,
 })
 class HostComponent {
-  readonly error = signal<string | null>(null);
+  readonly error = signal<TranslatableMessage | null>(null);
 }
 
 describe('FormFieldComponent', () => {
@@ -29,7 +30,7 @@ describe('FormFieldComponent', () => {
     await fixture.whenStable();
   });
 
-  it('muestra la etiqueta asociada al control', () => {
+  it('muestra la etiqueta traducida y asociada al control', () => {
     const label = element.querySelector('label');
     expect(label?.textContent?.trim()).toBe('Nombre');
     expect(label?.getAttribute('for')).toBe('product-name');
@@ -43,11 +44,22 @@ describe('FormFieldComponent', () => {
     expect(element.querySelector('.field__error')).toBeNull();
   });
 
-  it('muestra el mensaje de error como alerta', async () => {
-    fixture.componentInstance.error.set('Este campo es requerido!');
+  it('muestra el mensaje de error traducido como alerta', async () => {
+    fixture.componentInstance.error.set({ key: 'errors.field.required' });
     await fixture.whenStable();
     const error = element.querySelector('.field__error');
     expect(error?.textContent?.trim()).toBe('Este campo es requerido!');
     expect(error?.getAttribute('role')).toBe('alert');
+  });
+
+  it('interpola los parámetros del mensaje de error', async () => {
+    fixture.componentInstance.error.set({
+      key: 'errors.field.minlength',
+      params: { requiredLength: 3 },
+    });
+    await fixture.whenStable();
+    expect(element.querySelector('.field__error')?.textContent?.trim()).toBe(
+      'Mínimo 3 caracteres!',
+    );
   });
 });

@@ -30,6 +30,17 @@ describe('SnackbarComponent', () => {
     expect(element.querySelector('.snackbar')?.textContent).toContain('Producto creado con éxito');
   });
 
+  it('traduce la notificación y el botón de cierre', async () => {
+    service.show('products.messages.deleted', { name: 'Cuenta' });
+    await fixture.whenStable();
+    expect(element.querySelector('.snackbar span')?.textContent).toBe(
+      'Producto "Cuenta" eliminado con éxito',
+    );
+    expect(element.querySelector('.snackbar__close')?.getAttribute('aria-label')).toBe(
+      'Cerrar notificación',
+    );
+  });
+
   it('cierra la notificación con el botón', async () => {
     service.show('Hola');
     await fixture.whenStable();

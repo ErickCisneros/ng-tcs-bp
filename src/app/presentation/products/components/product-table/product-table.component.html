@@ -4,33 +4,35 @@
 >
   <table class="table">
     <caption class="sr-only">
-      Listado de productos financieros
+      {{
+        'products.table.caption' | translate
+      }}
     </caption>
     <thead>
       <tr>
-        <th scope="col">Logo</th>
-        <th scope="col">Nombre del producto</th>
+        <th scope="col">{{ 'products.table.logo' | translate }}</th>
+        <th scope="col">{{ 'products.table.name' | translate }}</th>
         <th scope="col">
-          Descripción
+          {{ 'products.table.description' | translate }}
           <span
             class="info"
-            title="Descripción del producto"
+            [title]="'products.table.descriptionInfo' | translate"
             >i</span
           >
         </th>
         <th scope="col">
-          Fecha de liberación
+          {{ 'products.table.releaseDate' | translate }}
           <span
             class="info"
-            title="Fecha en que el producto se libera a los clientes"
+            [title]="'products.table.releaseDateInfo' | translate"
             >i</span
           >
         </th>
         <th scope="col">
-          Fecha de reestructuración
+          {{ 'products.table.revisionDate' | translate }}
           <span
             class="info"
-            title="Fecha de revisión de términos y condiciones"
+            [title]="'products.table.revisionDateInfo' | translate"
             >i</span
           >
         </th>
@@ -38,7 +40,7 @@
           scope="col"
           class="table__actions"
         >
-          <span class="sr-only">Acciones</span>
+          <span class="sr-only">{{ 'products.table.actions' | translate }}</span>
         </th>
       </tr>
     </thead>
@@ -68,13 +70,13 @@
             <td class="table__description">{{ product.description }}</td>
             <td
               class="table__date"
-              data-label="Fecha de liberación"
+              [attr.data-label]="'products.table.releaseDate' | translate"
             >
               {{ product.releaseDate | date: 'dd/MM/yyyy' }}
             </td>
             <td
               class="table__date"
-              data-label="Fecha de reestructuración"
+              [attr.data-label]="'products.table.revisionDate' | translate"
             >
               {{ product.revisionDate | date: 'dd/MM/yyyy' }}
             </td>
@@ -92,7 +94,7 @@
               class="table__empty"
               colspan="6"
             >
-              No se encontraron productos.
+              {{ 'products.table.empty' | translate }}
             </td>
           </tr>
         }

@@ -35,22 +35,20 @@ describe('httpErrorInterceptor', () => {
   };
 
   it.each([
-    [400, 'La solicitud no es válida.'],
-    [401, 'No tienes permisos para realizar esta acción.'],
-    [404, 'No se encontró el producto solicitado.'],
-    [500, 'Error interno del servidor. Intenta más tarde.'],
-    [503, 'Error interno del servidor. Intenta más tarde.'],
-    [418, 'Ocurrió un error inesperado. Intenta nuevamente.'],
-  ])('traduce el estado %i', async (status, message) => {
+    [400, 'errors.http.badRequest'],
+    [401, 'errors.http.unauthorized'],
+    [404, 'errors.http.notFound'],
+    [500, 'errors.http.server'],
+    [503, 'errors.http.server'],
+    [418, 'errors.http.unexpected'],
+  ])('convierte el estado %i en su clave de traducción', async (status, message) => {
     await expect(failWith(status)).rejects.toThrow(message);
   });
 
-  it('traduce los errores de red', async () => {
+  it('convierte los errores de red en su clave de traducción', async () => {
     const result = firstValueFrom(http.get(url));
     controller.expectOne(url).error(new ProgressEvent('error'));
-    await expect(result).rejects.toThrow(
-      'No se pudo conectar con el servidor. Verifica tu conexión.',
-    );
+    await expect(result).rejects.toThrow('errors.http.network');
   });
 
   it('usa el mensaje por defecto para errores que no son HTTP', async () => {
@@ -58,7 +56,7 @@ describe('httpErrorInterceptor', () => {
     const result = TestBed.runInInjectionContext(() =>
       firstValueFrom(httpErrorInterceptor(new HttpRequest('GET', url), next)),
     );
-    await expect(result).rejects.toThrow('Ocurrió un error inesperado. Intenta nuevamente.');
+    await expect(result).rejects.toThrow('errors.http.unexpected');
   });
 
   it('no altera las respuestas exitosas', async () => {

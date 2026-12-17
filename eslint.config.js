@@ -120,7 +120,7 @@ module.exports = defineConfig([
     },
   },
   {
-    files: ['src/app/app.ts'],
+    files: ['src/app/app.ts', 'src/app/app.config.ts'],
     rules: {
       'no-restricted-imports': restrictedImports({
         paths: [

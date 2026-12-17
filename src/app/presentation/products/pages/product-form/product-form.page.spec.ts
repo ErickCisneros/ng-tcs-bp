@@ -185,7 +185,9 @@ describe('ProductFormPage', () => {
       expect(createProduct.execute).toHaveBeenCalledWith(created);
       expect(updateProduct.execute).not.toHaveBeenCalled();
       expect(store.markAsRecent).toHaveBeenCalledWith('nuevo');
-      expect(snackbar.show).toHaveBeenCalledWith('Producto "Cuenta de ahorros" creado con éxito');
+      expect(snackbar.show).toHaveBeenCalledWith('products.messages.created', {
+        name: 'Cuenta de ahorros',
+      });
       expect(router.navigate).toHaveBeenCalledWith(['/products']);
     });
 
@@ -301,9 +303,9 @@ describe('ProductFormPage', () => {
       });
       expect(createProduct.execute).not.toHaveBeenCalled();
       expect(store.markAsRecent).toHaveBeenCalledWith('trj-crd');
-      expect(snackbar.show).toHaveBeenCalledWith(
-        'Producto "Tarjeta de crédito Plus" actualizado con éxito',
-      );
+      expect(snackbar.show).toHaveBeenCalledWith('products.messages.updated', {
+        name: 'Tarjeta de crédito Plus',
+      });
       expect(router.navigate).toHaveBeenCalledWith(['/products']);
     });
 

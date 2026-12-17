@@ -1,28 +1,31 @@
 import { HttpErrorResponse, HttpInterceptorFn } from '@angular/common/http';
 import { catchError, throwError } from 'rxjs';
 
-/** Mensaje mostrado cuando el error no tiene un mensaje específico. */
-const DEFAULT_MESSAGE = 'Ocurrió un error inesperado. Intenta nuevamente.';
+/** Clave de traducción del mensaje mostrado cuando el error no tiene uno específico. */
+const DEFAULT_MESSAGE = 'errors.http.unexpected';
 
 /**
- * Mensajes para el usuario según el código de estado HTTP.
+ * Claves de traducción (ver `public/i18n`) del mensaje para el usuario según el código
+ * de estado HTTP.
  *
  * @remarks
  * El código `0` corresponde a errores de red; todos los `5xx` se agrupan en `500`.
+ * Se emiten claves y no textos para que la presentación los traduzca al idioma activo
+ * (y se actualicen si el usuario cambia de idioma con el error en pantalla).
  */
 const HTTP_ERROR_MESSAGES: Record<number, string> = {
-  0: 'No se pudo conectar con el servidor. Verifica tu conexión.',
-  400: 'La solicitud no es válida.',
-  401: 'No tienes permisos para realizar esta acción.',
-  404: 'No se encontró el producto solicitado.',
-  500: 'Error interno del servidor. Intenta más tarde.',
+  0: 'errors.http.network',
+  400: 'errors.http.badRequest',
+  401: 'errors.http.unauthorized',
+  404: 'errors.http.notFound',
+  500: 'errors.http.server',
 };
 
 /**
- * Traduce un error a un mensaje legible para el usuario.
+ * Traduce un error a la clave del mensaje para el usuario.
  *
  * @param error - Error capturado.
- * @returns El mensaje asociado al código de estado, o {@link DEFAULT_MESSAGE}.
+ * @returns La clave asociada al código de estado, o {@link DEFAULT_MESSAGE}.
  */
 const resolveMessage = (error: unknown): string => {
   if (!(error instanceof HttpErrorResponse)) {
@@ -33,12 +36,12 @@ const resolveMessage = (error: unknown): string => {
 };
 
 /**
- * Interceptor que convierte los errores HTTP en `Error` con mensajes para el usuario.
+ * Interceptor que convierte los errores HTTP en `Error` cuyo mensaje es una clave de traducción.
  *
  * @param request - Petición saliente.
  * @param next - Siguiente manejador de la cadena.
  * @returns Observable con los eventos de la respuesta; en caso de fallo emite un `Error`
- * cuyo `message` se puede mostrar directamente en la interfaz.
+ * cuyo `message` es una clave que la interfaz muestra con el pipe `translate`.
  */
 export const httpErrorInterceptor: HttpInterceptorFn = (request, next) =>
   next(request).pipe(

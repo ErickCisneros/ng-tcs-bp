@@ -1,11 +1,14 @@
 import { Injectable, signal } from '@angular/core';
+import { InterpolationParameters } from '@ngx-translate/core';
 
 /** Notificación mostrada en el snackbar. */
 export interface SnackbarMessage {
   /** Identificador único, para distinguir mensajes consecutivos con el mismo texto. */
   id: number;
-  /** Texto de la notificación. */
+  /** Clave de traducción del texto (un texto sin clave se muestra tal cual). */
   text: string;
+  /** Valores interpolados en la traducción. */
+  params?: InterpolationParameters;
 }
 
 /** Tiempo (ms) que permanece visible cada notificación. */
@@ -32,11 +35,12 @@ export class SnackbarService {
   /**
    * Muestra una notificación que se cierra automáticamente.
    *
-   * @param text - Texto de la notificación.
+   * @param text - Clave de traducción del texto de la notificación.
+   * @param params - Valores interpolados en la traducción.
    */
-  show(text: string): void {
+  show(text: string, params?: InterpolationParameters): void {
     clearTimeout(this.timer);
-    this.current.set({ id: this.nextId++, text });
+    this.current.set({ id: this.nextId++, text, params });
     this.timer = setTimeout(() => this.dismiss(), DURATION_MS);
   }
 

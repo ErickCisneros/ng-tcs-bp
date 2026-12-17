@@ -20,6 +20,15 @@ describe('SnackbarService', () => {
     expect(service.message()).toEqual({ id: 0, text: 'Hola' });
   });
 
+  it('show guarda los parámetros de la traducción', () => {
+    service.show('products.messages.created', { name: 'Cuenta' });
+    expect(service.message()).toEqual({
+      id: 0,
+      text: 'products.messages.created',
+      params: { name: 'Cuenta' },
+    });
+  });
+
   it('cierra el mensaje automáticamente a los 4 segundos', () => {
     service.show('Hola');
     vi.advanceTimersByTime(3999);

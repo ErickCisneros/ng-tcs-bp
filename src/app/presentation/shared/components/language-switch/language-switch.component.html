@@ -1,0 +1,27 @@
+<button
+  type="button"
+  class="switch"
+  role="switch"
+  [class.switch--en]="isEnglish()"
+  [attr.aria-checked]="isEnglish()"
+  [attr.aria-label]="'header.language.switch' | translate"
+  [title]="'header.language.tooltip' | translate"
+  (click)="language.toggle()"
+>
+  <span
+    class="switch__thumb"
+    aria-hidden="true"
+  ></span>
+  <span
+    class="switch__option"
+    aria-hidden="true"
+    [class.switch__option--active]="!isEnglish()"
+    >ES</span
+  >
+  <span
+    class="switch__option"
+    aria-hidden="true"
+    [class.switch__option--active]="isEnglish()"
+    >EN</span
+  >
+</button>

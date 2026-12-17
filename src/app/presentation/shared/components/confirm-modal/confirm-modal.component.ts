@@ -7,6 +7,7 @@ import {
   output,
   viewChild,
 } from '@angular/core';
+import { InterpolationParameters, TranslatePipe } from '@ngx-translate/core';
 
 /**
  * Modal de confirmación basado en el elemento nativo `<dialog>`.
@@ -16,6 +17,7 @@ import {
  */
 @Component({
   selector: 'app-confirm-modal',
+  imports: [TranslatePipe],
   templateUrl: './confirm-modal.component.html',
   styleUrl: './confirm-modal.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -23,15 +25,17 @@ import {
 export class ConfirmModalComponent {
   /** Controla si el modal está abierto. */
   readonly open = input(false);
-  /** Mensaje de confirmación. */
+  /** Clave de traducción del mensaje de confirmación. */
   readonly message = input.required<string>();
-  /** Texto del botón de confirmación. */
-  readonly confirmLabel = input('Confirmar');
-  /** Texto del botón de cancelación. */
-  readonly cancelLabel = input('Cancelar');
+  /** Valores interpolados en el mensaje. */
+  readonly messageParams = input<InterpolationParameters>();
+  /** Clave de traducción del botón de confirmación. */
+  readonly confirmLabel = input('common.confirm');
+  /** Clave de traducción del botón de cancelación. */
+  readonly cancelLabel = input('common.cancel');
   /** Indica que la acción confirmada está en curso. */
   readonly busy = input(false);
-  /** Mensaje de error a mostrar dentro del modal, o `null`. */
+  /** Clave de traducción del error a mostrar dentro del modal, o `null`. */
   readonly errorMessage = input<string | null>(null);
 
   /** Se emite al confirmar. */

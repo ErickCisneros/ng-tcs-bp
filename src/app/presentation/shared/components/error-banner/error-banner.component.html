@@ -2,12 +2,12 @@
   class="banner"
   role="alert"
 >
-  <span>{{ message() }}</span>
+  <span>{{ message() | translate }}</span>
   <button
     type="button"
     class="banner__retry"
     (click)="retry.emit()"
   >
-    Reintentar
+    {{ 'common.retry' | translate }}
   </button>
 </div>

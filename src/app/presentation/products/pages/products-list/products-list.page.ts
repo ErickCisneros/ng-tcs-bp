@@ -2,6 +2,7 @@ import { ChangeDetectionStrategy, Component, OnInit, computed, inject } from '@a
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { Router, RouterLink } from '@angular/router';
 import { ProductModel } from '@domain';
+import { TranslatePipe } from '@ngx-translate/core';
 import { ConfirmModalComponent, ErrorBannerComponent } from '@presentation/shared';
 import { ProductTableComponent } from '../../components';
 import { Subject, debounceTime, distinctUntilChanged } from 'rxjs';
@@ -20,7 +21,13 @@ export const SEARCH_DEBOUNCE_MS = 300;
  */
 @Component({
   selector: 'app-products-list',
-  imports: [RouterLink, ErrorBannerComponent, ConfirmModalComponent, ProductTableComponent],
+  imports: [
+    RouterLink,
+    TranslatePipe,
+    ErrorBannerComponent,
+    ConfirmModalComponent,
+    ProductTableComponent,
+  ],
   templateUrl: './products-list.page.html',
   styleUrl: './products-list.page.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -30,19 +37,18 @@ export class ProductsListPage implements OnInit {
   protected readonly store = inject(ProductsStore);
   private readonly router = inject(Router);
 
-  /** Texto con la cantidad de resultados, en singular o plural. */
-  protected readonly resultsLabel = computed(() => {
-    const total = this.store.totalResults();
-    return `${total} ${total === 1 ? 'Resultado' : 'Resultados'}`;
-  });
+  /** Clave de traducción del texto de resultados, en singular o plural. */
+  protected readonly resultsKey = computed(() =>
+    this.store.totalResults() === 1 ? 'products.list.result' : 'products.list.results',
+  );
 
   /** Opciones disponibles de cantidad de registros por página. */
   protected readonly pageSizeOptions = PAGE_SIZE_OPTIONS;
 
-  /** Mensaje de confirmación del modal de eliminación. */
-  protected readonly deleteMessage = computed(
-    () => `¿Estás seguro de eliminar el producto ${this.store.pendingDeletion()?.name ?? ''}?`,
-  );
+  /** Parámetros del mensaje de confirmación del modal de eliminación. */
+  protected readonly deleteParams = computed(() => ({
+    name: this.store.pendingDeletion()?.name ?? '',
+  }));
 
   /** Carga los productos al iniciar la página. */
   /** Términos escritos por el usuario, antes de aplicar el retardo. */

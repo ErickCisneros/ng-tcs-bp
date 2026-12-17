@@ -6,7 +6,7 @@
         routerLink="/products"
       >
         <span aria-hidden="true">&larr;</span>
-        <span class="back__label">Regresar</span>
+        <span class="back__label">{{ 'header.back' | translate }}</span>
       </a>
     }
   </div>
@@ -14,11 +14,13 @@
   <img
     class="logo"
     ngSrc="logo-pichincha.svg"
-    alt="Banco Pichincha"
+    [alt]="'header.logoAlt' | translate"
     width="576"
     height="48"
     priority
   />
 
-  <div></div>
+  <div class="header__end">
+    <app-language-switch />
+  </div>
 </header>
