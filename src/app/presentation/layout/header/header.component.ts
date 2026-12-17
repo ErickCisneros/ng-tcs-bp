@@ -3,7 +3,6 @@ import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { NavigationEnd, Router, RouterLink } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
-// Importación directa: la cabecera va en el bundle inicial.
 import { LanguageSwitchComponent } from '@presentation/shared/components/language-switch';
 import { filter, map } from 'rxjs';
 
