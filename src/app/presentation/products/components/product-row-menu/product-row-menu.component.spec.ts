@@ -67,6 +67,34 @@ describe('ProductRowMenuComponent', () => {
     expect(menu.style.right).toBe('100px');
   });
 
+  it.each([
+    ['scroll de la página', () => window.dispatchEvent(new Event('scroll'))],
+    ['scroll interno de la tabla', () => document.body.dispatchEvent(new Event('scroll'))],
+    ['cambio de tamaño de la ventana', () => window.dispatchEvent(new Event('resize'))],
+  ])('cierra el menú abierto ante %s', async (_, dispatch) => {
+    await toggle('open');
+    dispatch();
+    expect(menu.hidePopover).toHaveBeenCalledTimes(1);
+  });
+
+  it('no escucha el scroll mientras el menú está cerrado', async () => {
+    window.dispatchEvent(new Event('scroll'));
+    expect(menu.hidePopover).not.toHaveBeenCalled();
+
+    await toggle('open');
+    await toggle('closed');
+    window.dispatchEvent(new Event('scroll'));
+    window.dispatchEvent(new Event('resize'));
+    expect(menu.hidePopover).not.toHaveBeenCalled();
+  });
+
+  it('deja de escuchar el scroll al destruirse', async () => {
+    await toggle('open');
+    fixture.destroy();
+    window.dispatchEvent(new Event('scroll'));
+    expect(menu.hidePopover).not.toHaveBeenCalled();
+  });
+
   it('emite edit y cierra el menú al elegir «Editar»', () => {
     const edit = vi.fn();
     const remove = vi.fn();

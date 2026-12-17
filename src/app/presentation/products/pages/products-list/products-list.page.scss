@@ -1,4 +1,20 @@
+/*
+ * La página encaja en el alto disponible: la toolbar y el pie de la tarjeta quedan
+ * siempre visibles y solo las filas de la tabla hacen scroll dentro de la tarjeta.
+ */
+:host {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-height: 0;
+}
+
 .page {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  width: 100%;
+  min-height: 0;
   max-width: 1100px;
   margin: 0 auto;
   padding: var(--space-5) var(--space-4);
@@ -8,8 +24,13 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
+  flex-shrink: 0;
   gap: var(--space-3);
   margin-bottom: var(--space-4);
+}
+
+app-error-banner {
+  flex-shrink: 0;
 }
 
 .search {
@@ -43,6 +64,11 @@
 }
 
 .card {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  /* En pantallas muy bajas la tarjeta no se aplasta: la página hace scroll en `main`. */
+  min-height: 280px;
   padding: var(--space-4);
   border: 1px solid var(--color-border);
   border-radius: var(--radius-lg);
@@ -50,8 +76,14 @@
   box-shadow: var(--shadow-md);
 }
 
+app-product-table {
+  flex: 1;
+  min-height: 0;
+}
+
 .card__footer {
   display: flex;
+  flex-shrink: 0;
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;

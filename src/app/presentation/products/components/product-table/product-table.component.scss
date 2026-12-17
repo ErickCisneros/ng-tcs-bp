@@ -1,10 +1,16 @@
 :host {
-  display: block;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
 }
 
+/* Único contenedor con scroll del listado: vertical para las filas y horizontal si no cabe. */
 .table-wrapper {
   position: relative;
-  overflow-x: auto;
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
 }
 
 .table {
@@ -15,7 +21,11 @@
   text-align: left;
 }
 
+/* Encabezado fijo mientras las filas hacen scroll. */
 th {
+  position: sticky;
+  top: 0;
+  z-index: 2;
   padding: 12px var(--space-3);
   border-bottom: 1px solid var(--color-border);
   background: var(--color-bg);
@@ -114,15 +124,30 @@ tbody tr:last-child td {
   }
 }
 
+/* Columna de acciones fija a la derecha durante el scroll horizontal. */
 .table__actions {
+  position: sticky;
+  right: 0;
+  z-index: 1;
   width: 56px;
+  background: var(--color-surface);
   text-align: right;
+  transition: background-color var(--transition);
+}
+
+th.table__actions {
+  z-index: 3;
+  background: var(--color-bg);
+}
+
+tbody tr:not(.table__skeleton-row):hover .table__actions {
+  background: var(--color-bg);
 }
 
 /* Móvil y tablet: cada fila se muestra como una tarjeta (la tabla no cabe sin scroll). */
 @media (max-width: 960px) {
   .table-wrapper {
-    overflow: visible;
+    overflow: hidden auto;
   }
 
   .table,
@@ -154,7 +179,8 @@ tbody tr:last-child td {
     border-bottom: 0;
   }
 
-  .table tbody tr:hover {
+  .table tbody tr:hover,
+  .table tbody tr:hover .table__actions {
     background: none;
   }
 
@@ -177,7 +203,9 @@ tbody tr:last-child td {
   .table__actions {
     grid-row: 1;
     grid-column: 3;
+    position: static;
     width: auto;
+    background: none;
   }
 
   .table__description {
