@@ -1,0 +1,23 @@
+/*
+ * La aplicación ocupa exactamente el alto de la ventana: la cabecera queda fija arriba y
+ * `main` toma el resto. Cada página decide si encaja en ese alto (el listado) o si hace
+ * scroll dentro de `main` (el formulario).
+ */
+:host {
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+  height: 100dvh;
+}
+
+app-header {
+  flex-shrink: 0;
+}
+
+main {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-height: 0;
+  overflow-y: auto;
+}
