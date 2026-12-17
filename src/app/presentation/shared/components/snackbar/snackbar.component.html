@@ -5,11 +5,11 @@
 >
   @for (message of messages(); track message.id) {
     <div class="snackbar">
-      <span>{{ message.text }}</span>
+      <span>{{ message.text | translate: message.params }}</span>
       <button
         type="button"
         class="snackbar__close"
-        aria-label="Cerrar notificación"
+        [attr.aria-label]="'common.closeNotification' | translate"
         (click)="snackbar.dismiss()"
       >
         &times;

@@ -5,6 +5,7 @@ Aplicación Angular para gestionar productos financieros: listado con búsqueda 
 - Angular 22 (componentes standalone, signals, zoneless)
 - Pruebas unitarias con Vitest y jsdom
 - ESLint, Prettier, husky y lint-staged
+- Español e inglés con ngx-translate
 
 ## Requisitos
 
@@ -88,6 +89,21 @@ Página / Store ─► Caso de uso ─► Interactor ─► Repositorio ─► A
 ```
 
 ESLint (`no-restricted-imports` en `eslint.config.js`) hace cumplir estas reglas.
+
+## Idiomas (ES/EN)
+
+La aplicación está en español e inglés con [ngx-translate](https://github.com/ngx-translate/core). El switch **ES/EN** de la cabecera cambia el idioma al instante.
+
+- Las traducciones están en `public/i18n/es.json` y `public/i18n/en.json`, con las mismas claves (p. ej. `products.list.add`).
+- `LanguageService` (`presentation/shared/services/language`):
+  - arranca en español;
+  - guarda la elección en `localStorage` (`bp-language`);
+  - actualiza `<html lang>` y el título de la pestaña.
+- La app no se muestra hasta cargar el idioma activo (`provideAppInitializer`), para que nunca aparezcan claves sin traducir.
+- Los mensajes que se generan en código (errores HTTP, validaciones, notificaciones) son **claves de traducción** que se traducen en la plantilla con el pipe `translate`. Así también cambian de idioma si ya están en pantalla.
+- El formato de las fechas (`dd/MM/yyyy`) no cambia con el idioma.
+
+Para añadir un texto, agrega la clave en **ambos** JSON y úsala con `{{ 'clave' | translate }}`. En las pruebas, `src/testing/test-providers.ts` carga los JSON reales en español, así que las aserciones validan los textos.
 
 ## Convenciones
 

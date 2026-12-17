@@ -1,0 +1,93 @@
+{
+  "app": {
+    "title": "Products - Banco Pichincha"
+  },
+  "common": {
+    "confirm": "Confirm",
+    "cancel": "Cancel",
+    "retry": "Retry",
+    "closeNotification": "Close notification"
+  },
+  "header": {
+    "back": "Back",
+    "logoAlt": "Banco Pichincha",
+    "language": {
+      "switch": "English",
+      "tooltip": "Change language"
+    }
+  },
+  "errors": {
+    "http": {
+      "unexpected": "An unexpected error occurred. Please try again.",
+      "network": "Could not connect to the server. Check your connection.",
+      "badRequest": "The request is not valid.",
+      "unauthorized": "You do not have permission to perform this action.",
+      "notFound": "The requested product was not found.",
+      "server": "Internal server error. Please try again later."
+    },
+    "field": {
+      "required": "This field is required!",
+      "minlength": "Minimum {{requiredLength}} characters!",
+      "maxlength": "Maximum {{requiredLength}} characters!",
+      "idTaken": "Invalid ID! This ID already exists.",
+      "idVerification": "The ID could not be verified!",
+      "releaseDate": "The date must be today or later!",
+      "url": "Enter a valid URL (http or https)!"
+    }
+  },
+  "products": {
+    "list": {
+      "search": "Search...",
+      "searchLabel": "Search products",
+      "add": "Add",
+      "result": "{{count}} Result",
+      "results": "{{count}} Results",
+      "pagination": "Pagination",
+      "previousPage": "Previous page",
+      "nextPage": "Next page",
+      "pageStatus": "Page {{page}} of {{total}}",
+      "pageSize": "Number of records to display",
+      "deleteConfirm": "Are you sure you want to delete the product {{name}}?",
+      "delete": "Delete"
+    },
+    "table": {
+      "caption": "List of financial products",
+      "logo": "Logo",
+      "name": "Product name",
+      "description": "Description",
+      "descriptionInfo": "Product description",
+      "releaseDate": "Release date",
+      "releaseDateInfo": "Date the product is released to customers",
+      "revisionDate": "Restructuring date",
+      "revisionDateInfo": "Date of the terms and conditions review",
+      "actions": "Actions",
+      "empty": "No products found.",
+      "logoAlt": "{{name}} logo"
+    },
+    "menu": {
+      "actionsFor": "Actions for {{name}}",
+      "edit": "Edit",
+      "delete": "Delete"
+    },
+    "form": {
+      "createTitle": "Registration Form",
+      "editTitle": "Edit Form",
+      "create": "Add",
+      "save": "Save",
+      "reset": "Reset",
+      "notFound": "The requested product was not found.",
+      "backToList": "Back to list",
+      "id": "ID",
+      "name": "Name",
+      "description": "Description",
+      "logo": "Logo",
+      "releaseDate": "Release Date",
+      "revisionDate": "Revision Date"
+    },
+    "messages": {
+      "created": "Product \"{{name}}\" created successfully",
+      "updated": "Product \"{{name}}\" updated successfully",
+      "deleted": "Product \"{{name}}\" deleted successfully"
+    }
+  }
+}

@@ -61,6 +61,17 @@ describe('ConfirmModalComponent', () => {
     expect([...buttons()].map((b) => b.textContent?.trim())).toEqual(['Volver', 'Eliminar']);
   });
 
+  it('traduce el mensaje con sus parámetros y las etiquetas dadas como claves', async () => {
+    fixture.componentRef.setInput('message', 'products.list.deleteConfirm');
+    fixture.componentRef.setInput('messageParams', { name: 'Cuenta' });
+    fixture.componentRef.setInput('confirmLabel', 'products.list.delete');
+    await fixture.whenStable();
+    expect(element.querySelector('.modal__message')?.textContent?.trim()).toBe(
+      '¿Estás seguro de eliminar el producto Cuenta?',
+    );
+    expect([...buttons()].map((b) => b.textContent?.trim())).toEqual(['Cancelar', 'Eliminar']);
+  });
+
   it('muestra el mensaje de error', async () => {
     expect(element.querySelector('.modal__error')).toBeNull();
     fixture.componentRef.setInput('errorMessage', 'No se pudo eliminar');

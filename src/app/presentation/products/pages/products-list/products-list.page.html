@@ -3,15 +3,15 @@
     <input
       class="search"
       type="search"
-      placeholder="Buscar..."
-      aria-label="Buscar productos"
+      [placeholder]="'products.list.search' | translate"
+      [attr.aria-label]="'products.list.searchLabel' | translate"
       [value]="store.searchTerm()"
       (input)="onSearch($event)"
     />
     <a
       class="btn btn--primary"
       routerLink="/products/new"
-      >Agregar</a
+      >{{ 'products.list.add' | translate }}</a
     >
   </div>
 
@@ -31,16 +31,16 @@
     />
 
     <footer class="card__footer">
-      <span>{{ resultsLabel() }}</span>
+      <span>{{ resultsKey() | translate: { count: store.totalResults() } }}</span>
 
       <nav
         class="pagination"
-        aria-label="Paginación"
+        [attr.aria-label]="'products.list.pagination' | translate"
       >
         <button
           type="button"
           class="pagination__button"
-          aria-label="Página anterior"
+          [attr.aria-label]="'products.list.previousPage' | translate"
           [disabled]="store.page() === 1"
           (click)="store.previousPage()"
         >
@@ -49,12 +49,15 @@
         <span
           class="pagination__status"
           aria-live="polite"
-          >Página {{ store.page() }} de {{ store.totalPages() }}</span
+          >{{
+            'products.list.pageStatus'
+              | translate: { page: store.page(), total: store.totalPages() }
+          }}</span
         >
         <button
           type="button"
           class="pagination__button"
-          aria-label="Página siguiente"
+          [attr.aria-label]="'products.list.nextPage' | translate"
           [disabled]="store.page() === store.totalPages()"
           (click)="store.nextPage()"
         >
@@ -64,7 +67,7 @@
 
       <select
         class="select"
-        aria-label="Cantidad de registros a mostrar"
+        [attr.aria-label]="'products.list.pageSize' | translate"
         (change)="onPageSizeChange($event)"
       >
         @for (size of pageSizeOptions; track size) {
@@ -81,9 +84,10 @@
 </section>
 
 <app-confirm-modal
-  confirmLabel="Eliminar"
+  confirmLabel="products.list.delete"
   [open]="store.pendingDeletion() !== null"
-  [message]="deleteMessage()"
+  message="products.list.deleteConfirm"
+  [messageParams]="deleteParams()"
   [busy]="store.deleting()"
   [errorMessage]="store.deleteError()"
   (confirmed)="store.confirmDeletion()"

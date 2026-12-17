@@ -5,7 +5,7 @@
   aria-haspopup="menu"
   [attr.popovertarget]="menuId"
   [attr.aria-expanded]="expanded()"
-  [attr.aria-label]="'Acciones de ' + productName()"
+  [attr.aria-label]="'products.menu.actionsFor' | translate: { name: productName() }"
 >
   <span aria-hidden="true">&#8942;</span>
 </button>
@@ -25,7 +25,7 @@
       class="menu__item"
       (click)="select('edit')"
     >
-      Editar
+      {{ 'products.menu.edit' | translate }}
     </button>
   </li>
   <li role="none">
@@ -35,7 +35,7 @@
       class="menu__item menu__item--danger"
       (click)="select('remove')"
     >
-      Eliminar
+      {{ 'products.menu.delete' | translate }}
     </button>
   </li>
 </ul>

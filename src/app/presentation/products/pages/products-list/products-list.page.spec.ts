@@ -1,3 +1,4 @@
+import { TranslateService } from '@ngx-translate/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { Router, provideRouter } from '@angular/router';
 import { DeleteProductUseCase, GetProductsUseCase } from '@application';
@@ -101,6 +102,19 @@ describe('ProductsListPage', () => {
     await create();
     expect(resultsLabel()).toBe('0 Resultados');
     expect(pageStatus()).toBe('Página 1 de 1');
+  });
+
+  it('traduce los textos al instante al cambiar a inglés', async () => {
+    await create();
+    TestBed.inject(TranslateService).use('en');
+    await fixture.whenStable();
+    expect(resultsLabel()).toBe('7 Results');
+    expect(pageStatus()).toBe('Page 1 of 2');
+    expect(element.querySelector('th')?.textContent?.trim()).toBe('Logo');
+    expect(element.querySelector('input[type="search"]')?.getAttribute('placeholder')).toBe(
+      'Search...',
+    );
+    expect(element.textContent).toContain('Product name');
   });
 
   it('enlaza el botón «Agregar» con el formulario de registro', async () => {
@@ -252,7 +266,9 @@ describe('ProductsListPage', () => {
       expect(deleteProduct.execute).toHaveBeenCalledWith('id-0');
       expect(dialog().open).toBe(false);
       expect(element.textContent).not.toContain('Producto 0');
-      expect(snackbar.show).toHaveBeenCalledWith('Producto "Producto 0" eliminado con éxito');
+      expect(snackbar.show).toHaveBeenCalledWith('products.messages.deleted', {
+        name: 'Producto 0',
+      });
     });
 
     it('muestra el error en el modal si la eliminación falla', async () => {

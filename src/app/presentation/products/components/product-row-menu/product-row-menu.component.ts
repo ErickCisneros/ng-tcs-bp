@@ -9,6 +9,7 @@ import {
   signal,
   viewChild,
 } from '@angular/core';
+import { TranslatePipe } from '@ngx-translate/core';
 
 /** Contador para generar identificadores únicos de menú. */
 let nextMenuId = 0;
@@ -23,6 +24,7 @@ let nextMenuId = 0;
  */
 @Component({
   selector: 'app-product-row-menu',
+  imports: [TranslatePipe],
   templateUrl: './product-row-menu.component.html',
   styleUrl: './product-row-menu.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,

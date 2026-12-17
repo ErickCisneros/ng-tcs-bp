@@ -1,0 +1,93 @@
+{
+  "app": {
+    "title": "Productos - Banco Pichincha"
+  },
+  "common": {
+    "confirm": "Confirmar",
+    "cancel": "Cancelar",
+    "retry": "Reintentar",
+    "closeNotification": "Cerrar notificación"
+  },
+  "header": {
+    "back": "Regresar",
+    "logoAlt": "Banco Pichincha",
+    "language": {
+      "switch": "Inglés",
+      "tooltip": "Cambiar idioma"
+    }
+  },
+  "errors": {
+    "http": {
+      "unexpected": "Ocurrió un error inesperado. Intenta nuevamente.",
+      "network": "No se pudo conectar con el servidor. Verifica tu conexión.",
+      "badRequest": "La solicitud no es válida.",
+      "unauthorized": "No tienes permisos para realizar esta acción.",
+      "notFound": "No se encontró el producto solicitado.",
+      "server": "Error interno del servidor. Intenta más tarde."
+    },
+    "field": {
+      "required": "Este campo es requerido!",
+      "minlength": "Mínimo {{requiredLength}} caracteres!",
+      "maxlength": "Máximo {{requiredLength}} caracteres!",
+      "idTaken": "ID no válido! Este ID ya existe.",
+      "idVerification": "No se pudo verificar el ID!",
+      "releaseDate": "La fecha debe ser hoy o posterior!",
+      "url": "Ingresa una URL válida (http o https)!"
+    }
+  },
+  "products": {
+    "list": {
+      "search": "Buscar...",
+      "searchLabel": "Buscar productos",
+      "add": "Agregar",
+      "result": "{{count}} Resultado",
+      "results": "{{count}} Resultados",
+      "pagination": "Paginación",
+      "previousPage": "Página anterior",
+      "nextPage": "Página siguiente",
+      "pageStatus": "Página {{page}} de {{total}}",
+      "pageSize": "Cantidad de registros a mostrar",
+      "deleteConfirm": "¿Estás seguro de eliminar el producto {{name}}?",
+      "delete": "Eliminar"
+    },
+    "table": {
+      "caption": "Listado de productos financieros",
+      "logo": "Logo",
+      "name": "Nombre del producto",
+      "description": "Descripción",
+      "descriptionInfo": "Descripción del producto",
+      "releaseDate": "Fecha de liberación",
+      "releaseDateInfo": "Fecha en que el producto se libera a los clientes",
+      "revisionDate": "Fecha de reestructuración",
+      "revisionDateInfo": "Fecha de revisión de términos y condiciones",
+      "actions": "Acciones",
+      "empty": "No se encontraron productos.",
+      "logoAlt": "Logo de {{name}}"
+    },
+    "menu": {
+      "actionsFor": "Acciones de {{name}}",
+      "edit": "Editar",
+      "delete": "Eliminar"
+    },
+    "form": {
+      "createTitle": "Formulario de Registro",
+      "editTitle": "Formulario de Edición",
+      "create": "Agregar",
+      "save": "Guardar",
+      "reset": "Reiniciar",
+      "notFound": "No se encontró el producto solicitado.",
+      "backToList": "Volver al listado",
+      "id": "ID",
+      "name": "Nombre",
+      "description": "Descripción",
+      "logo": "Logo",
+      "releaseDate": "Fecha Liberación",
+      "revisionDate": "Fecha Revisión"
+    },
+    "messages": {
+      "created": "Producto \"{{name}}\" creado con éxito",
+      "updated": "Producto \"{{name}}\" actualizado con éxito",
+      "deleted": "Producto \"{{name}}\" eliminado con éxito"
+    }
+  }
+}

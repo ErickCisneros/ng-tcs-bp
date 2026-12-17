@@ -1,6 +1,7 @@
 import { Component } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { Router, provideRouter } from '@angular/router';
+import { TranslateService } from '@ngx-translate/core';
 import { HeaderComponent } from './header.component';
 
 @Component({ template: '' })
@@ -39,7 +40,7 @@ describe('HeaderComponent', () => {
   });
 
   it('muestra el logo del banco', () => {
-    expect(element.querySelector('.logo')?.getAttribute('aria-label')).toBe('Banco Pichincha');
+    expect(element.querySelector('img.logo')?.getAttribute('alt')).toBe('Banco Pichincha');
   });
 
   it('no muestra el enlace de regreso antes de navegar', () => {
@@ -66,5 +67,16 @@ describe('HeaderComponent', () => {
     const back = element.querySelector('.back');
     expect(back?.textContent).toContain('Regresar');
     expect(back?.getAttribute('href')).toBe('/products');
+  });
+
+  it('muestra el switch de idioma a la derecha', () => {
+    expect(element.querySelector('.header__end app-language-switch')).not.toBeNull();
+  });
+
+  it('traduce el enlace de regreso al cambiar de idioma', async () => {
+    await navigate('/products/new');
+    TestBed.inject(TranslateService).use('en');
+    await fixture.whenStable();
+    expect(element.querySelector('.back')?.textContent).toContain('Back');
   });
 });

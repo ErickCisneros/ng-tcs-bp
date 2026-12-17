@@ -2,7 +2,7 @@
   <label
     class="field__label"
     [attr.for]="controlId()"
-    >{{ label() }}</label
+    >{{ label() | translate }}</label
   >
   <ng-content />
   <div class="field__error-slot">
@@ -11,7 +11,7 @@
         class="field__error"
         role="alert"
       >
-        {{ message }}
+        {{ message.key | translate: message.params }}
       </p>
     }
   </div>
